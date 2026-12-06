@@ -1,0 +1,261 @@
+{% comment %}
+  Harrow & Kiln - Shopify OS 2.0 Static AJAX Cart Drawer Section
+  Render in layout/theme.liquid via {% section 'harrow-cart-drawer' %}.
+  Hydrated via Shopify Section Rendering API (?sections=<section.id>).
+  Preserves a persistent aria-live="polite" status node outside the swapped
+  [data-drawer-dynamic] container so screen-reader updates and focus restoration
+  work cleanly across AJAX mutations.
+{% endcomment %}
+
+{%- liquid
+  assign threshold_cents = section.settings.free_shipping_threshold_cents | default: 20000
+  assign cart_total = cart.total_price | default: 0
+  assign remaining_cents = threshold_cents | minus: cart_total
+  if remaining_cents < 0
+    assign remaining_cents = 0
+  endif
+
+  assign progress_pct = 100
+  if threshold_cents > 0 and cart_total < threshold_cents
+    assign progress_pct = cart_total | times: 100 | divided_by: threshold_cents
+  endif
+
+  assign total_discount_cents = cart.total_discount | default: 0
+-%}
+
+<div
+  id="harrow-cart-drawer"
+  class="hk-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="hk-cart-drawer-title"
+  data-section-id="{{ section.id | escape }}"
+  data-cart-change-url="{{ routes.cart_change_url | escape }}"
+  data-cart-url="{{ routes.cart_url | escape }}"
+  data-free-shipping-cents="{{ threshold_cents }}"
+  hidden
+>
+  <div class="hk-drawer__backdrop" data-drawer-close></div>
+
+  <div class="hk-drawer__panel" data-drawer-panel tabindex="-1">
+    <div class="hk-sr-only" aria-live="polite" aria-atomic="true" data-drawer-live-status></div>
+
+    <div class="hk-drawer__dynamic" data-drawer-dynamic>
+      <header class="hk-drawer__header">
+        <div class="hk-drawer__heading-wrap">
+          <h2 id="hk-cart-drawer-title" class="hk-drawer__title">
+            {{ section.settings.drawer_title | default: 'Your Bag' | escape }}
+          </h2>
+          <span class="hk-drawer__count hk-mono" data-cart-count>{{ cart.item_count }}</span>
+        </div>
+        <button
+          type="button"
+          class="hk-drawer__close"
+          data-drawer-close
+          aria-label="Close bag drawer"
+        >
+          Close
+        </button>
+      </header>
+
+      <div class="hk-drawer__shipping">
+        <p class="hk-drawer__shipping-text">
+          {%- if remaining_cents == 0 and cart.item_count > 0 -%}
+            {{ section.settings.free_shipping_unlocked_text | default: 'Eligible for complimentary domestic insured courier (destination confirmed at checkout).' | escape }}
+          {%- else -%}
+            Add <strong class="hk-mono">{{ remaining_cents | money_without_trailing_zeros }}</strong> for estimated complimentary domestic insured courier (destination confirmed at checkout).
+          {%- endif -%}
+        </p>
+        <div
+          class="hk-drawer__progress-track"
+          role="progressbar"
+          aria-label="Estimated domestic free shipping threshold progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="{{ progress_pct }}"
+        >
+          <div class="hk-drawer__progress-fill" style="width: {{ progress_pct }}%;"></div>
+        </div>
+      </div>
+
+      <div class="hk-drawer__body" data-cart-items-container>
+        {%- if cart.item_count == 0 -%}
+          <div class="hk-drawer__empty">
+            <p class="hk-drawer__empty-title">{{ section.settings.empty_title | default: 'Your bag is empty.' | escape }}</p>
+            <p class="hk-drawer__empty-copy">{{ section.settings.empty_copy | default: 'Select a stoneware glaze and cup set to assemble your order.' | escape }}</p>
+          </div>
+        {%- else -%}
+          <ul class="hk-drawer__list">
+            {%- for item in cart.items -%}
+              {%- assign item_alt = item.image.alt | default: item.title -%}
+              <li class="hk-drawer__item" data-line-key="{{ item.key | escape }}">
+                <div class="hk-drawer__item-media">
+                  {%- if item.image != blank -%}
+                    {{
+                      item.image
+                      | image_url: width: 240
+                      | image_tag:
+                        widths: '120, 240',
+                        sizes: '80px',
+                        loading: 'lazy',
+                        width: 80,
+                        height: 80,
+                        alt: item_alt,
+                        class: 'hk-drawer__thumb'
+                    }}
+                  {%- endif -%}
+                </div>
+
+                <div class="hk-drawer__item-details">
+                  <div class="hk-drawer__item-top">
+                    <p class="hk-drawer__item-title">{{ item.product.title | escape }}</p>
+                    <span class="hk-drawer__item-price hk-mono">{{ item.final_line_price | money_without_trailing_zeros }}</span>
+                  </div>
+
+                  {%- unless item.product.has_only_default_variant -%}
+                    <p class="hk-drawer__item-meta">{{ item.variant.title | escape }}</p>
+                  {%- endunless -%}
+
+                  {%- if item.properties.size > 0 -%}
+                    <dl class="hk-drawer__props">
+                      {%- for prop in item.properties -%}
+                        {%- assign first_char = prop.first | slice: 0 -%}
+                        {%- if prop.last != blank and first_char != '_' -%}
+                          <div class="hk-drawer__prop-row">
+                            <dt>{{ prop.first | escape }}:</dt>
+                            <dd>{{ prop.last | escape }}</dd>
+                          </div>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </dl>
+                  {%- endif -%}
+
+                  <div class="hk-drawer__item-actions">
+                    <div class="hk-stepper" role="group" aria-label="Quantity for {{ item.product.title | escape }}">
+                      <button
+                        type="button"
+                        class="hk-stepper__btn"
+                        data-cart-qty-change
+                        data-action="dec"
+                        data-line-key="{{ item.key | escape }}"
+                        data-next-qty="{{ item.quantity | minus: 1 }}"
+                        aria-label="Decrease quantity of {{ item.product.title | escape }}"
+                      >
+                        -
+                      </button>
+                      <span class="hk-stepper__val hk-mono">{{ item.quantity }}</span>
+                      <button
+                        type="button"
+                        class="hk-stepper__btn"
+                        data-cart-qty-change
+                        data-action="inc"
+                        data-line-key="{{ item.key | escape }}"
+                        data-next-qty="{{ item.quantity | plus: 1 }}"
+                        aria-label="Increase quantity of {{ item.product.title | escape }}"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="hk-drawer__remove"
+                      data-cart-qty-change
+                      data-action="remove"
+                      data-line-key="{{ item.key | escape }}"
+                      data-next-qty="0"
+                      aria-label="Remove {{ item.product.title | escape }} from bag"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      <p class="hk-drawer__error" role="alert" data-drawer-error hidden></p>
+
+      {%- if cart.item_count > 0 -%}
+        <footer class="hk-drawer__footer">
+          {%- if total_discount_cents > 0 -%}
+            <div class="hk-drawer__summary-row hk-drawer__summary-row--discount">
+              <span>Total discounts</span>
+              <span class="hk-mono">-{{ total_discount_cents | money_without_trailing_zeros }}</span>
+            </div>
+          {%- endif -%}
+
+          <div class="hk-drawer__summary-row hk-drawer__summary-row--total">
+            <span>Subtotal</span>
+            <span class="hk-mono" data-cart-subtotal>{{ cart.total_price | money_without_trailing_zeros }}</span>
+          </div>
+
+          <p class="hk-drawer__tax-note">
+            {{ section.settings.tax_note | default: 'Shipping destination, taxes, and duties confirmed at native Shopify checkout.' | escape }}
+          </p>
+
+          <form action="{{ routes.cart_url }}" method="post">
+            <button type="submit" name="checkout" class="hk-drawer__checkout-btn">
+              {{ section.settings.checkout_label | default: 'Proceed to Checkout' | escape }}
+            </button>
+          </form>
+        </footer>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Harrow AJAX Cart Drawer",
+  "tag": "aside",
+  "class": "hk-cart-drawer-section",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "drawer_title",
+      "label": "Drawer heading",
+      "default": "Your Bag"
+    },
+    {
+      "type": "number",
+      "id": "free_shipping_threshold_cents",
+      "label": "Estimated domestic free shipping threshold (cents)",
+      "default": 20000
+    },
+    {
+      "type": "text",
+      "id": "free_shipping_unlocked_text",
+      "label": "Unlocked shipping message",
+      "default": "Eligible for complimentary domestic insured courier (destination confirmed at checkout)."
+    },
+    {
+      "type": "text",
+      "id": "empty_title",
+      "label": "Empty bag heading",
+      "default": "Your bag is empty."
+    },
+    {
+      "type": "text",
+      "id": "empty_copy",
+      "label": "Empty bag message",
+      "default": "Select a stoneware glaze and cup set to assemble your order."
+    },
+    {
+      "type": "text",
+      "id": "tax_note",
+      "label": "Checkout tax and shipping disclaimer",
+      "default": "Shipping destination, taxes, and duties confirmed at native Shopify checkout."
+    },
+    {
+      "type": "text",
+      "id": "checkout_label",
+      "label": "Checkout CTA label",
+      "default": "Proceed to Checkout"
+    }
+  ]
+}
+{% endschema %}

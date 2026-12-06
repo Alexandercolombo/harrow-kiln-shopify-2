@@ -1,0 +1,516 @@
+{% comment %}
+  Harrow & Kiln - Shopify OS 2.0 Custom Bundle Builder Section
+  Reference specimen demonstrating native Liquid rendering, merchant-editable
+  blocks, variant-backed bundle selection, responsive LCP image_tag output,
+  and Section Rendering API integration with zero third-party bundle apps.
+
+  Pricing note: Checkout pricing is governed by real Shopify product variants
+  and Shopify Automatic Discounts or Cart Transform Functions, never client-side
+  price overrides.
+{% endcomment %}
+
+{%- liquid
+  assign current_product = section.settings.product | default: product
+  assign selected_variant = current_product.selected_or_first_available_variant
+  assign featured_media = selected_variant.featured_media | default: current_product.featured_media
+  assign featured_image = featured_media.preview_image | default: featured_media
+  assign hero_alt = featured_media.alt | default: section.settings.heading
+  assign fallback_alt = section.settings.heading
+  assign free_ship_cents = section.settings.free_shipping_threshold_cents | default: 20000
+  assign display_price = selected_variant.price | default: 16200
+  assign display_compare = selected_variant.compare_at_price
+  assign is_available = false
+  if current_product != blank and selected_variant != blank and selected_variant.available
+    assign is_available = true
+  endif
+-%}
+
+<section
+  id="hk-bundle-section-{{ section.id }}"
+  class="hk-pdp"
+  data-section-id="{{ section.id }}"
+  aria-labelledby="hk-product-title-{{ section.id }}"
+>
+  <harrow-bundle-builder
+    class="hk-pdp__shell"
+    data-section-id="{{ section.id }}"
+    data-cart-drawer-section="{{ section.settings.cart_drawer_section_id | default: 'harrow-cart-drawer' | escape }}"
+    data-cart-add-url="{{ routes.cart_add_url | escape }}"
+    data-cart-change-url="{{ routes.cart_change_url | escape }}"
+    data-free-shipping-cents="{{ free_ship_cents }}"
+    data-currency-symbol="{{ cart.currency.symbol | default: '$' | escape }}"
+  >
+    <div class="hk-pdp__media-col">
+      <div class="hk-pdp__image-frame">
+        {%- if featured_image != blank -%}
+          {{
+            featured_image
+            | image_url: width: 1920
+            | image_tag:
+              widths: '480, 768, 1080, 1440, 1920',
+              sizes: '(min-width: 1024px) 58vw, 100vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              decoding: 'async',
+              width: featured_image.width,
+              height: featured_image.height,
+              alt: hero_alt,
+              class: 'hk-pdp__hero-img'
+          }}
+        {%- elsif section.settings.fallback_image != blank -%}
+          {{
+            section.settings.fallback_image
+            | image_url: width: 1920
+            | image_tag:
+              widths: '480, 768, 1080, 1440, 1920',
+              sizes: '(min-width: 1024px) 58vw, 100vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              decoding: 'async',
+              alt: fallback_alt,
+              class: 'hk-pdp__hero-img'
+          }}
+        {%- else -%}
+          <div class="hk-pdp__placeholder" role="img" aria-label="{{ section.settings.heading | escape }}">
+            {{ 'product-1' | placeholder_svg_tag: 'hk-pdp__placeholder-svg' }}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="hk-pdp__buy-col">
+      <header class="hk-pdp__header">
+        <h1 id="hk-product-title-{{ section.id }}" class="hk-pdp__title">
+          {{ section.settings.heading | default: current_product.title | escape }}
+        </h1>
+        <p class="hk-pdp__subtitle">
+          {{ section.settings.subtitle | escape }}
+        </p>
+
+        <div class="hk-pdp__price-row" aria-live="polite">
+          <span class="hk-pdp__price" data-bundle-price>
+            {{ display_price | money_without_trailing_zeros }}
+          </span>
+          <span
+            class="hk-pdp__compare-price"
+            data-bundle-compare
+            {% unless display_compare > display_price %}hidden{% endunless %}
+          >
+            {%- if display_compare > display_price -%}
+              {{ display_compare | money_without_trailing_zeros }}
+            {%- endif -%}
+          </span>
+          <span class="hk-pdp__savings-tag" data-bundle-savings hidden></span>
+        </div>
+      </header>
+
+      <form
+        method="post"
+        action="{{ routes.cart_add_url }}"
+        class="hk-bundle-form"
+        data-bundle-form
+        novalidate
+      >
+        <input
+          type="hidden"
+          name="id"
+          value="{{ selected_variant.id }}"
+          data-selected-variant-id
+        >
+        <input type="hidden" name="quantity" value="1" data-bundle-quantity>
+        <input type="hidden" name="properties[Glaze Finish]" value="{{ selected_variant.option1 | default: 'Cobalt Glaze' | escape }}" data-prop-glaze>
+        <input type="hidden" name="properties[Bundle Tier]" value="{{ selected_variant.option2 | default: 'Pair Set (2 Cups)' | escape }}" data-prop-tier>
+
+        <fieldset class="hk-fieldset">
+          <legend class="hk-fieldset__legend">
+            <span>Glaze Finish</span>
+            <span class="hk-fieldset__selected" data-glaze-label>{{ selected_variant.option1 | default: 'Cobalt Glaze' | escape }}</span>
+          </legend>
+
+          <div class="hk-glaze-grid" role="radiogroup" aria-label="Select glaze finish">
+            {%- assign glaze_index = 0 -%}
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'glaze_variant' -%}
+                {%- assign glaze_index = glaze_index | plus: 1 -%}
+                {%- assign is_glaze_active = false -%}
+                {%- if selected_variant.option1 == block.settings.glaze_label -%}
+                  {%- assign is_glaze_active = true -%}
+                {%- elsif selected_variant == blank and glaze_index == 1 -%}
+                  {%- assign is_glaze_active = true -%}
+                {%- endif -%}
+                <button
+                  type="button"
+                  class="hk-glaze-option{% if is_glaze_active %} is-active{% endif %}"
+                  role="radio"
+                  aria-checked="{% if is_glaze_active %}true{% else %}false{% endif %}"
+                  data-glaze-btn
+                  data-option-value="{{ block.settings.glaze_label | escape }}"
+                  data-glaze-name="{{ block.settings.glaze_label | escape }}"
+                  data-glaze-note="{{ block.settings.glaze_note | escape }}"
+                  {{ block.shopify_attributes }}
+                >
+                  <span
+                    class="hk-glaze-swatch"
+                    style="background-color: {{ block.settings.swatch_hex | escape }};"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="hk-glaze-name">{{ block.settings.glaze_label | escape }}</span>
+                </button>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          <p class="hk-glaze-note" data-glaze-note-output>
+            High-fire matte cobalt oxide glaze over iron-rich stoneware clay.
+          </p>
+        </fieldset>
+
+        <fieldset class="hk-fieldset">
+          <legend class="hk-fieldset__legend">
+            <span>Espresso Cup Set</span>
+            <span class="hk-fieldset__hint">Variant-backed pricing via Shopify</span>
+          </legend>
+
+          <div class="hk-tier-list" role="radiogroup" aria-label="Select bundle tier">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'bundle_tier' -%}
+                {%- assign is_tier_active = false -%}
+                {%- if selected_variant.option2 == block.settings.option_value -%}
+                  {%- assign is_tier_active = true -%}
+                {%- elsif selected_variant == blank and block.settings.is_default -%}
+                  {%- assign is_tier_active = true -%}
+                {%- endif -%}
+                <button
+                  type="button"
+                  class="hk-tier-option{% if is_tier_active %} is-active{% endif %}"
+                  role="radio"
+                  aria-checked="{% if is_tier_active %}true{% else %}false{% endif %}"
+                  data-tier-btn
+                  data-option-value="{{ block.settings.option_value | default: block.settings.tier_label | escape }}"
+                  data-tier-label="{{ block.settings.tier_label | escape }}"
+                  data-discount-badge="{{ block.settings.discount_badge | escape }}"
+                  {{ block.shopify_attributes }}
+                >
+                  <span class="hk-tier-option__main">
+                    <span class="hk-tier-option__title">{{ block.settings.tier_label | escape }}</span>
+                    <span class="hk-tier-option__meta">{{ block.settings.tier_description | escape }}</span>
+                  </span>
+                  <span class="hk-tier-option__right">
+                    {%- if block.settings.discount_badge != blank -%}
+                      <span class="hk-tier-badge">{{ block.settings.discount_badge | escape }}</span>
+                    {%- endif -%}
+                    <span class="hk-tier-price" data-tier-price-preview></span>
+                  </span>
+                </button>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </fieldset>
+
+        <div class="hk-bundle-summary" aria-live="polite">
+          <div class="hk-bundle-summary__line">
+            <span>Variant SKU</span>
+            <span class="hk-mono" data-summary-sku>{{ selected_variant.sku | default: 'Select variant' | escape }}</span>
+          </div>
+          <div class="hk-bundle-summary__line">
+            <span>Complimentary courier threshold</span>
+            <span class="hk-mono" data-summary-shipping>
+              Orders over {{ free_ship_cents | money_without_trailing_zeros }}
+            </span>
+          </div>
+        </div>
+
+        <p class="hk-form-error" role="alert" data-form-error hidden></p>
+
+        <button
+          type="submit"
+          name="add"
+          class="hk-submit-btn"
+          data-submit-btn
+          {% unless is_available %}disabled{% endunless %}
+        >
+          <span data-submit-label>{% if is_available %}Add Set to Bag{% else %}Sold Out{% endif %}</span>
+          <span class="hk-mono" data-submit-price>{{ display_price | money_without_trailing_zeros }}</span>
+        </button>
+
+        <noscript>
+          {%- if current_product != blank and current_product.variants.size > 0 -%}
+            <div class="hk-noscript-select">
+              <label for="hk-noscript-variant-{{ section.id }}">Select variant</label>
+              <select id="hk-noscript-variant-{{ section.id }}" name="id">
+                {%- for variant in current_product.variants -%}
+                  <option
+                    value="{{ variant.id }}"
+                    {% if variant.id == selected_variant.id %}selected{% endif %}
+                    {% unless variant.available %}disabled{% endunless %}
+                  >
+                    {{ variant.title | escape }} - {{ variant.price | money_without_trailing_zeros }}{% unless variant.available %} (Sold out){% endunless %}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- else -%}
+            <p class="hk-noscript-note">Select a product in Theme Editor to enable purchasing.</p>
+          {%- endif -%}
+        </noscript>
+      </form>
+    </div>
+
+    {%- if section.settings.show_specs_table -%}
+      <div class="hk-specs-col">
+        <dl class="hk-specs-grid" aria-label="Ceramic specifications">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'ceramic_spec' -%}
+              <div class="hk-specs-grid__row" {{ block.shopify_attributes }}>
+                <dt class="hk-specs-grid__label">{{ block.settings.spec_label | escape }}</dt>
+                <dd class="hk-specs-grid__value">{{ block.settings.spec_value | escape }}</dd>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </dl>
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Real Shopify product variants serialized from Liquid for exact price and inventory lookup {%- endcomment -%}
+    <script type="application/json" data-product-variants>
+      [
+        {%- for variant in current_product.variants -%}
+          {
+            "id": {{ variant.id | json }},
+            "title": {{ variant.title | json }},
+            "option1": {{ variant.option1 | json }},
+            "option2": {{ variant.option2 | json }},
+            "price": {{ variant.price | json }},
+            "compare_at_price": {{ variant.compare_at_price | json }},
+            "available": {{ variant.available | json }},
+            "sku": {{ variant.sku | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    </script>
+  </harrow-bundle-builder>
+</section>
+
+<script src="{{ 'harrow-bundle-cart.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Harrow Bundle Builder",
+  "tag": "div",
+  "class": "hk-bundle-section",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Featured ritual set product"
+    },
+    {
+      "type": "image_picker",
+      "id": "fallback_image",
+      "label": "Fallback editorial photo"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Product heading",
+      "default": "Kiln Pour-Over & Espresso Ritual Set"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Product subtitle",
+      "default": "Wheel-thrown iron-speckled stoneware carafe, matched cone dripper, and double-dipped espresso cups fired at Cone 10 reduction."
+    },
+    {
+      "type": "number",
+      "id": "free_shipping_threshold_cents",
+      "label": "Free shipping threshold (cents)",
+      "default": 20000
+    },
+    {
+      "type": "text",
+      "id": "cart_drawer_section_id",
+      "label": "Section Rendering API cart drawer ID",
+      "default": "harrow-cart-drawer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_specs_table",
+      "label": "Show ceramic specifications grid",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "glaze_variant",
+      "name": "Glaze Finish (Option 1)",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "glaze_label",
+          "label": "Option 1 value (must match Shopify variant option)",
+          "default": "Cobalt Glaze"
+        },
+        {
+          "type": "color",
+          "id": "swatch_hex",
+          "label": "Swatch color",
+          "default": "#1E4D8C"
+        },
+        {
+          "type": "text",
+          "id": "glaze_note",
+          "label": "Glaze firing note",
+          "default": "High-fire matte cobalt oxide glaze over iron-rich stoneware clay."
+        }
+      ]
+    },
+    {
+      "type": "bundle_tier",
+      "name": "Bundle Tier (Option 2)",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "text",
+          "id": "option_value",
+          "label": "Option 2 value (must match Shopify variant option)",
+          "default": "Pair Set (2 Cups)"
+        },
+        {
+          "type": "text",
+          "id": "tier_label",
+          "label": "Display label",
+          "default": "Pair Set (2 Cups)"
+        },
+        {
+          "type": "text",
+          "id": "tier_description",
+          "label": "Included pieces",
+          "default": "Carafe, cone dripper, and two 90ml espresso cups"
+        },
+        {
+          "type": "text",
+          "id": "discount_badge",
+          "label": "Merchandising badge (matches Shopify Automatic Discount or compare-at price)",
+          "default": "Save 10%"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_default",
+          "label": "Fallback preselection when no URL variant is active",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "ceramic_spec",
+      "name": "Ceramic Specification",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "text",
+          "id": "spec_label",
+          "label": "Specification label",
+          "default": "Clay Body"
+        },
+        {
+          "type": "text",
+          "id": "spec_value",
+          "label": "Specification value",
+          "default": "Iron-speckled buff stoneware, Cone 10"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Harrow Bundle Builder",
+      "blocks": [
+        {
+          "type": "glaze_variant",
+          "settings": {
+            "glaze_label": "Cobalt Glaze",
+            "swatch_hex": "#1E4D8C",
+            "glaze_note": "High-fire matte cobalt oxide glaze over iron-rich stoneware clay."
+          }
+        },
+        {
+          "type": "glaze_variant",
+          "settings": {
+            "glaze_label": "Speckled Clay",
+            "swatch_hex": "#A98F74",
+            "glaze_note": "Unpigmented satin clear liner exposing raw toasted iron flecks."
+          }
+        },
+        {
+          "type": "glaze_variant",
+          "settings": {
+            "glaze_label": "Matte Ash",
+            "swatch_hex": "#5A514B",
+            "glaze_note": "Wood-ash mineral satin glaze with dry stone tactile rim."
+          }
+        },
+        {
+          "type": "bundle_tier",
+          "settings": {
+            "option_value": "Solo Ritual (1 Cup)",
+            "tier_label": "Solo Ritual (1 Cup)",
+            "tier_description": "Carafe, dripper, and one 90ml espresso cup",
+            "discount_badge": "",
+            "is_default": false
+          }
+        },
+        {
+          "type": "bundle_tier",
+          "settings": {
+            "option_value": "Pair Set (2 Cups)",
+            "tier_label": "Pair Set (2 Cups)",
+            "tier_description": "Carafe, dripper, and two 90ml espresso cups",
+            "discount_badge": "Save 10%",
+            "is_default": true
+          }
+        },
+        {
+          "type": "bundle_tier",
+          "settings": {
+            "option_value": "Host Set (4 Cups)",
+            "tier_label": "Host Set (4 Cups)",
+            "tier_description": "Carafe, dripper, and four 90ml espresso cups",
+            "discount_badge": "Save 15%",
+            "is_default": false
+          }
+        },
+        {
+          "type": "ceramic_spec",
+          "settings": {
+            "spec_label": "Carafe Capacity",
+            "spec_value": "520 ml (fits V60 02 paper filters)"
+          }
+        },
+        {
+          "type": "ceramic_spec",
+          "settings": {
+            "spec_label": "Espresso Cup",
+            "spec_value": "90 ml, 4.5 mm thermal wall"
+          }
+        },
+        {
+          "type": "ceramic_spec",
+          "settings": {
+            "spec_label": "Firing Temperature",
+            "spec_value": "1,280 C reduction kiln, food-safe"
+          }
+        },
+        {
+          "type": "ceramic_spec",
+          "settings": {
+            "spec_label": "Care",
+            "spec_value": "Dishwasher safe, avoid thermal shock"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

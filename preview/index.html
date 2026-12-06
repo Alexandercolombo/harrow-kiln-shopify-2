@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Harrow &amp; Kiln | Shopify OS 2.0 Bundle Builder &amp; Speed Teardown Specimen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #F6F4EF;
+      --surface: #FDFCF9;
+      --surface-muted: #EFECE5;
+      --ink: #1F1916;
+      --ink-secondary: #5A514B;
+      --border: #DDD7CB;
+      --border-strong: #BFB7A8;
+      --cobalt: #1E4D8C;
+      --cobalt-hover: #163A6B;
+      --cobalt-tint: #EAEFF6;
+      --sage: #215B3E;
+      --sage-tint: #EAF2ED;
+      --oxide: #9B2C20;
+      --oxide-tint: #F7ECEA;
+      --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: clip;
+      background-color: var(--ground);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+      background-color: var(--cobalt);
+      color: var(--surface);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .mono,
+    code,
+    pre {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-variant-ligatures: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-left: 32px;
+      padding-right: 32px;
+    }
+
+    /* Specimen Mode Bar */
+    .mode-bar {
+      background-color: var(--ink);
+      color: var(--surface);
+      border-bottom: 1px solid #352D28;
+    }
+
+    .mode-bar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 52px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-bar__label {
+      font-size: 13px;
+      color: #E2DDD4;
+      margin: 0;
+    }
+
+    .mode-bar__label strong {
+      color: var(--surface);
+      font-weight: 600;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #2D2521;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      max-width: 100%;
+    }
+
+    .mode-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: #E2DDD4;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      min-height: 36px;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .mode-tab:hover {
+      color: var(--surface);
+    }
+
+    .mode-tab[aria-pressed="true"] {
+      background-color: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Storefront Header */
+    .site-header {
+      background-color: var(--ground);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .site-header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 70px;
+    }
+
+    .brand-mark {
+      font-family: var(--font-display);
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .site-nav__link {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 0;
+    }
+
+    .site-nav__link:hover {
+      color: var(--ink);
+    }
+
+    .bag-trigger {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      min-height: 44px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .bag-trigger:hover {
+      border-color: var(--ink);
+      background-color: var(--surface-muted);
+    }
+
+    .bag-trigger__count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 3px;
+      background-color: var(--cobalt);
+      color: var(--surface);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Main Storefront PDP */
+    .pdp-section {
+      padding-top: 32px;
+      padding-bottom: 56px;
+    }
+
+    .pdp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.96fr);
+      grid-template-areas:
+        "media buy"
+        "specs buy";
+      column-gap: 52px;
+      row-gap: 32px;
+      align-items: start;
+    }
+
+    .pdp-media-wrap {
+      grid-area: media;
+      width: 100%;
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .pdp-media-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .specs-block {
+      grid-area: specs;
+      margin-top: 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.15;
+      margin: 0 0 20px;
+      color: var(--ink);
+    }
+
+    .specs-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      margin: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .specs-row {
+      padding: 15px 16px 15px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .specs-row:nth-child(even) {
+      padding-left: 20px;
+      padding-right: 0;
+    }
+
+    .specs-row dt {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .specs-row dd {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Buy Box (flat on Stone Linen ground; zero nested card container) */
+    .pdp-buy {
+      grid-area: buy;
+      padding: 0;
+    }
+
+    .pdp-title {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 3.4vw, 46px);
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    .pdp-subtitle {
+      margin: 0 0 16px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .price-current {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .price-compare {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      text-decoration: line-through;
+    }
+
+    .price-badge {
+      display: inline-block;
+      background-color: var(--cobalt-tint);
+      color: var(--cobalt);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .control-group {
+      border: 0;
+      padding: 0;
+      margin: 0 0 18px;
+    }
+
+    .control-legend {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .control-legend__value {
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .glaze-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .glaze-btn {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 46px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .glaze-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .glaze-btn.is-active {
+      background-color: var(--cobalt-tint);
+      border-color: var(--cobalt);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .glaze-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(31, 25, 22, 0.25);
+    }
+
+    .glaze-note {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .tier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tier-btn {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      padding: 10px 14px;
+      min-height: 54px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .tier-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .tier-btn.is-active {
+      background-color: var(--cobalt-tint);
+      border-color: var(--cobalt);
+    }
+
+    .tier-btn__title {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .tier-btn__meta {
+      display: block;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .tier-btn__right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .tier-btn__price {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .tier-btn__save {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cobalt);
+      white-space: nowrap;
+    }
+
+    .config-meta {
+      padding: 10px 0;
+      margin-bottom: 14px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .config-meta__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .config-meta__row strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .cta-primary {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 20px;
+      background-color: var(--cobalt);
+      color: var(--surface);
+      border: 1px solid var(--cobalt);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+
+    .cta-primary:hover {
+      background-color: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
+    }
+
+    .cta-note {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Schema Architecture Strip */
+    .schema-band {
+      padding-top: 44px;
+      padding-bottom: 60px;
+      border-top: 1px solid var(--border);
+    }
+
+    .schema-band__intro {
+      max-width: 700px;
+      margin-bottom: 32px;
+    }
+
+    .schema-band__lead {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 15px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .editorial-col {
+      padding-top: 20px;
+      border-top: 1px solid var(--border-strong);
+    }
+
+    .editorial-col h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 400;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+
+    .editorial-col p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .editorial-col code {
+      display: inline-block;
+      font-size: 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 3px;
+      color: var(--ink);
+    }
+
+    /* Speed Teardown View */
+    .teardown-section {
+      padding-top: 44px;
+      padding-bottom: 72px;
+    }
+
+    .teardown-header {
+      max-width: 780px;
+      margin-bottom: 36px;
+    }
+
+    .teardown-title {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 3.8vw, 50px);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+    }
+
+    .teardown-lead {
+      margin: 0;
+      font-size: 16px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+
+    .metric-cell {
+      padding: 24px;
+      border-right: 1px solid var(--border);
+    }
+
+    .metric-cell:last-child {
+      border-right: 0;
+    }
+
+    .metric-cell__label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin: 0 0 12px;
+    }
+
+    .metric-cell__nums {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .metric-before {
+      font-size: 16px;
+      color: var(--oxide);
+      text-decoration: line-through;
+    }
+
+    .metric-after {
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .metric-delta {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sage);
+      background-color: var(--sage-tint);
+      padding: 3px 8px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    /* Comparison Table */
+    .table-block {
+      margin-bottom: 52px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 14px;
+    }
+
+    .audit-table th,
+    .audit-table td {
+      padding: 15px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .audit-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background-color: var(--surface-muted);
+    }
+
+    .audit-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .status-pill--good {
+      background-color: var(--sage-tint);
+      color: var(--sage);
+    }
+
+    /* Diff Viewer */
+    .diff-block {
+      margin-bottom: 52px;
+    }
+
+    .diff-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .diff-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .diff-tab {
+      appearance: none;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      padding: 9px 14px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .diff-tab[aria-pressed="true"] {
+      background-color: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+
+    .diff-frame {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .diff-frame__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background-color: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .diff-pre {
+      margin: 0;
+      padding: 18px 0;
+      overflow-x: auto;
+      max-width: 100%;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .diff-line {
+      display: block;
+      padding: 1px 18px;
+      white-space: pre;
+    }
+
+    .diff-line--del {
+      background-color: var(--oxide-tint);
+      color: var(--oxide);
+    }
+
+    .diff-line--add {
+      background-color: var(--sage-tint);
+      color: var(--sage);
+    }
+
+    .diff-line--ctx {
+      color: var(--ink);
+    }
+
+    /* Handoff Checklist */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .checklist-item {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .checklist-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--cobalt);
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 3px;
+    }
+
+    .checklist-item h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .checklist-item p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 32px;
+      padding-bottom: 44px;
+      color: var(--ink-secondary);
+      font-size: 13px;
+    }
+
+    .site-footer__inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .site-footer p {
+      margin: 0;
+      max-width: 820px;
+      line-height: 1.6;
+    }
+
+    /* Slide-Out AJAX Cart Drawer */
+    .drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer__backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(31, 25, 22, 0.44);
+    }
+
+    .drawer__panel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      background-color: var(--surface);
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer__title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .drawer__title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 400;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .drawer__close {
+      appearance: none;
+      background-color: var(--ground);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      padding: 8px 14px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .drawer__shipping {
+      padding: 16px 24px;
+      background-color: var(--ground);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer__shipping-text {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--cobalt);
+      transition: width 220ms ease;
+    }
+
+    .drawer__body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+
+    .drawer__empty {
+      padding: 36px 0;
+      text-align: left;
+    }
+
+    .drawer__empty p {
+      margin: 0 0 16px;
+      color: var(--ink-secondary);
+      font-size: 14px;
+    }
+
+    .drawer__list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .drawer__item {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer__thumb {
+      width: 76px;
+      height: 76px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .drawer__item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .drawer__item-name {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .drawer__item-price {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .drawer__item-meta {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .drawer__item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--ground);
+    }
+
+    .stepper__btn {
+      appearance: none;
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      background-color: transparent;
+      color: var(--ink);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .stepper__val {
+      min-width: 28px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .drawer__remove {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      text-decoration: underline;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .drawer__footer {
+      padding: 20px 24px 24px;
+      border-top: 1px solid var(--border);
+      background-color: var(--ground);
+    }
+
+    .drawer__sum-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .drawer__sum-row--discount {
+      color: var(--sage);
+      font-weight: 500;
+    }
+
+    .drawer__sum-row--total {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .drawer__preview-msg {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      background-color: var(--cobalt-tint);
+      color: var(--cobalt);
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .drawer__api-log {
+      margin: 10px 0 0;
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .pdp-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "media"
+          "buy"
+          "specs";
+        gap: 24px;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .metric-cell:nth-child(2) {
+        border-right: 0;
+      }
+
+      .metric-cell:nth-child(1),
+      .metric-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .three-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .site-nav {
+        display: none;
+      }
+
+      .mode-bar__inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+
+      .mode-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+      }
+
+      .mode-tab {
+        padding: 8px;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .pdp-section,
+      .teardown-section {
+        padding-top: 24px;
+        padding-bottom: 44px;
+      }
+
+      .glaze-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .specs-list {
+        grid-template-columns: 1fr;
+      }
+
+      .specs-row,
+      .specs-row:nth-child(even) {
+        padding: 14px 0;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metric-cell {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        padding: 20px 18px;
+      }
+
+      .metric-cell:last-child {
+        border-bottom: 0;
+      }
+
+      .checklist-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div data-page-shell>
+    <div class="mode-bar">
+      <div class="container mode-bar__inner">
+        <p class="mode-bar__label">
+          <strong>Harrow &amp; Kiln</strong> | Fictional Shopify OS 2.0 Reference Specimen &amp; Illustrative Staging Benchmark
+        </p>
+        <div class="mode-tabs" role="group" aria-label="Specimen view switcher">
+          <button
+            type="button"
+            class="mode-tab"
+            id="tab-storefront"
+            aria-pressed="true"
+            data-mode-btn="storefront"
+          >
+            Storefront PDP + Bundle Cart
+          </button>
+          <button
+            type="button"
+            class="mode-tab"
+            id="tab-teardown"
+            aria-pressed="false"
+            data-mode-btn="teardown"
+          >
+            Liquid &amp; Speed Teardown
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a href="#top" class="brand-mark" id="top">Harrow &amp; Kiln</a>
+        <nav class="site-nav" aria-label="Primary catalog">
+          <a href="#panel-storefront" class="site-nav__link" data-nav-mode="storefront">Ritual Sets</a>
+          <a href="#ceramic-specs" class="site-nav__link" data-nav-mode="storefront">Kiln Specifications</a>
+          <a href="#schema-architecture" class="site-nav__link" data-nav-mode="storefront">Theme Blocks</a>
+          <a href="#panel-teardown" class="site-nav__link" data-nav-mode="teardown">Speed Lab</a>
+        </nav>
+        <button type="button" class="bag-trigger" id="open-bag-btn" aria-haspopup="dialog" aria-controls="cart-drawer">
+          <span>Bag</span>
+          <span class="bag-trigger__count mono" id="header-bag-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- VIEW 1: STOREFRONT PDP + BUNDLE CART -->
+      <div id="panel-storefront">
+        <section class="pdp-section">
+          <div class="container pdp-grid">
+            <div class="pdp-media-wrap">
+              <img
+                src="./assets/harrow-kiln-espresso.jpg"
+                alt="Wheel-thrown speckled stoneware pour-over carafe with matched dripper and two matte cobalt-glazed espresso cups arranged on a honed travertine slab"
+                width="1600"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+                class="pdp-media-img"
+              >
+            </div>
+
+            <!-- DOM source order places H1 buy box before H2 specs -->
+            <div class="pdp-buy">
+              <h1 class="pdp-title">Kiln Pour-Over &amp; Espresso Ritual Set</h1>
+              <p class="pdp-subtitle">
+                Wheel-thrown iron-speckled stoneware carafe, matched cone dripper, and double-dipped espresso cups shaped for daily thermal retention.
+              </p>
+
+              <div class="price-row" aria-live="polite">
+                <span class="price-current mono" id="pdp-price">$162</span>
+                <span class="price-compare mono" id="pdp-compare">$180</span>
+                <span class="price-badge" id="pdp-savings">Save $18 (10%)</span>
+              </div>
+
+              <form id="bundle-form" novalidate>
+                <fieldset class="control-group">
+                  <legend class="control-legend">
+                    <span>Glaze Finish</span>
+                    <span class="control-legend__value" id="selected-glaze-label">Cobalt Glaze</span>
+                  </legend>
+                  <div class="glaze-grid" role="radiogroup" aria-label="Select stoneware glaze finish">
+                    <button
+                      type="button"
+                      class="glaze-btn is-active"
+                      role="radio"
+                      aria-checked="true"
+                      data-glaze="Cobalt Glaze"
+                      data-sku="CBLT"
+                      data-note="High-fire matte cobalt oxide glaze over iron-rich stoneware clay."
+                    >
+                      <span class="glaze-swatch" style="background-color: #1E4D8C;" aria-hidden="true"></span>
+                      <span>Cobalt Glaze</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="glaze-btn"
+                      role="radio"
+                      aria-checked="false"
+                      data-glaze="Speckled Clay"
+                      data-sku="SPKL"
+                      data-note="Unpigmented satin liner exposing raw toasted iron flecks."
+                    >
+                      <span class="glaze-swatch" style="background-color: #A98F74;" aria-hidden="true"></span>
+                      <span>Speckled Clay</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="glaze-btn"
+                      role="radio"
+                      aria-checked="false"
+                      data-glaze="Matte Ash"
+                      data-sku="MASH"
+                      data-note="Wood-ash mineral satin glaze with a dry architectural rim."
+                    >
+                      <span class="glaze-swatch" style="background-color: #5A514B;" aria-hidden="true"></span>
+                      <span>Matte Ash</span>
+                    </button>
+                  </div>
+                  <p class="glaze-note" id="selected-glaze-note">
+                    High-fire matte cobalt oxide glaze over iron-rich stoneware clay.
+                  </p>
+                </fieldset>
+
+                <fieldset class="control-group">
+                  <legend class="control-legend">
+                    <span>Espresso Cup Bundle</span>
+                    <span class="control-legend__value">Variant-backed Shopify pricing</span>
+                  </legend>
+                  <div class="tier-list" role="radiogroup" aria-label="Select espresso cup bundle tier">
+                    <button
+                      type="button"
+                      class="tier-btn"
+                      role="radio"
+                      aria-checked="false"
+                      data-tier-id="solo"
+                      data-tier-label="Solo Ritual (1 Cup)"
+                      data-cups="1"
+                      data-discount="0"
+                    >
+                      <span>
+                        <span class="tier-btn__title">Solo Ritual (1 Cup)</span>
+                        <span class="tier-btn__meta">Carafe, cone dripper, and one 90ml cup</span>
+                      </span>
+                      <span class="tier-btn__right">
+                        <span class="tier-btn__price mono">$148</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      class="tier-btn is-active"
+                      role="radio"
+                      aria-checked="true"
+                      data-tier-id="pair"
+                      data-tier-label="Pair Set (2 Cups)"
+                      data-cups="2"
+                      data-discount="10"
+                    >
+                      <span>
+                        <span class="tier-btn__title">Pair Set (2 Cups)</span>
+                        <span class="tier-btn__meta">Carafe, cone dripper, and two 90ml cups</span>
+                      </span>
+                      <span class="tier-btn__right">
+                        <span class="tier-btn__price mono">$162</span>
+                        <span class="tier-btn__save">Save 10%</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      class="tier-btn"
+                      role="radio"
+                      aria-checked="false"
+                      data-tier-id="host"
+                      data-tier-label="Host Set (4 Cups)"
+                      data-cups="4"
+                      data-discount="15"
+                    >
+                      <span>
+                        <span class="tier-btn__title">Host Set (4 Cups)</span>
+                        <span class="tier-btn__meta">Carafe, cone dripper, and four 90ml cups</span>
+                      </span>
+                      <span class="tier-btn__right">
+                        <span class="tier-btn__price mono">$207</span>
+                        <span class="tier-btn__save">Save 15%</span>
+                      </span>
+                    </button>
+                  </div>
+                </fieldset>
+
+                <div class="config-meta" aria-live="polite">
+                  <div class="config-meta__row">
+                    <span>Active Variant SKU</span>
+                    <strong class="mono" id="active-sku">HK-RITUAL-CBLT-2</strong>
+                  </div>
+                  <div class="config-meta__row">
+                    <span>Estimated Domestic Courier</span>
+                    <strong class="mono" id="shipping-qualify">Add $38 (Free at $200, confirmed at checkout)</strong>
+                  </div>
+                </div>
+
+                <button type="submit" class="cta-primary" id="add-to-bag-btn">
+                  <span>Add Set to Bag</span>
+                  <span class="mono" id="cta-price">$162</span>
+                </button>
+                <p class="cta-note">
+                  Opens the accessible slide-out bag drawer. Simulated local preview: no live order or payment is processed.
+                </p>
+              </form>
+            </div>
+
+            <div class="specs-block" id="ceramic-specs">
+              <h2 class="section-heading">Merchant-Editable Firing Specifications</h2>
+              <dl class="specs-list">
+                <div class="specs-row">
+                  <dt>Clay Body</dt>
+                  <dd>Iron-speckled buff stoneware, Cone 10</dd>
+                </div>
+                <div class="specs-row">
+                  <dt>Carafe Volume</dt>
+                  <dd>520 ml (accepts standard V60 02 filters)</dd>
+                </div>
+                <div class="specs-row">
+                  <dt>Espresso Cup</dt>
+                  <dd>90 ml capacity, 4.5 mm thermal wall</dd>
+                </div>
+                <div class="specs-row">
+                  <dt>Kiln Atmosphere</dt>
+                  <dd>1,280 C reduction firing, food-safe glaze</dd>
+                </div>
+                <div class="specs-row">
+                  <dt>Transit Packaging</dt>
+                  <dd>Molded pulp cradle, insured courier</dd>
+                </div>
+                <div class="specs-row">
+                  <dt>Shopify OS 2.0 Source</dt>
+                  <dd>Native Liquid blocks, zero bundle apps</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section class="schema-band" id="schema-architecture">
+          <div class="container">
+            <div class="schema-band__intro">
+              <h2 class="section-heading">Merchant Theme Customizer Architecture</h2>
+              <p class="schema-band__lead">
+                Every glaze swatch, bundle tier option, shipping threshold, and ceramic specification maps to native Shopify OS 2.0 section schema blocks backed by real Shopify product variants so teams update merchandising without recurring bundle apps.
+              </p>
+            </div>
+            <div class="three-col">
+              <div class="editorial-col">
+                <h3>Native Liquid Section Blocks</h3>
+                <p>
+                  Merchants reorder glaze finishes, bind Option 1 and Option 2 variant values, and edit firing notes directly in Shopify Theme Editor with explicit Liquid escape filters.
+                </p>
+                <code>harrow-bundle-builder.liquid</code>
+              </div>
+              <div class="editorial-col">
+                <h3>Section Rendering API Drawer</h3>
+                <p>
+                  Locale-safe /cart/add.js and /cart/change.js payloads request fresh section HTML, rendering Shopify cart totals, Automatic Discounts, and shipping progress natively.
+                </p>
+                <code>?sections=harrow-cart-drawer</code>
+              </div>
+              <div class="editorial-col">
+                <h3>LCP Image &amp; Script Hygiene</h3>
+                <p>
+                  Hero photography preloads matching responsive imagesrcset widths with explicit dimensions and defers secondary storefront embeds while leaving Shopify Checkout isolated.
+                </p>
+                <code>lcp-preload-hygiene.liquid</code>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 2: LIQUID & APP-SCRIPT SPEED TEARDOWN -->
+      <div id="panel-teardown" hidden>
+        <section class="teardown-section">
+          <div class="container">
+            <div class="teardown-header">
+              <h1 class="teardown-title">Liquid &amp; App-Script Speed Teardown</h1>
+              <p class="teardown-lead">
+                Illustrative staging benchmark comparing a legacy multi-app Shopify storefront (four render-blocking review, upsell, and jQuery cart apps plus an un-preloaded 2.4 MB PNG hero) against this native OS 2.0 Liquid and vanilla ES6 replacement.
+              </p>
+            </div>
+
+            <div class="metrics-grid" aria-label="Illustrative staging benchmark metrics">
+              <div class="metric-cell">
+                <p class="metric-cell__label">Illustrative LCP (Mobile 4G)</p>
+                <div class="metric-cell__nums">
+                  <span class="metric-before mono">4.1s</span>
+                  <span class="metric-after mono">1.1s</span>
+                </div>
+                <span class="metric-delta">-73% paint latency</span>
+              </div>
+              <div class="metric-cell">
+                <p class="metric-cell__label">Blocking Storefront JS</p>
+                <div class="metric-cell__nums">
+                  <span class="metric-before mono">426 KB</span>
+                  <span class="metric-after mono">16 KB</span>
+                </div>
+                <span class="metric-delta">-410 KB removed</span>
+              </div>
+              <div class="metric-cell">
+                <p class="metric-cell__label">Cumulative Layout Shift</p>
+                <div class="metric-cell__nums">
+                  <span class="metric-before mono">0.18</span>
+                  <span class="metric-after mono">0.00</span>
+                </div>
+                <span class="metric-delta">Explicit aspect geometry</span>
+              </div>
+              <div class="metric-cell">
+                <p class="metric-cell__label">Third-Party App Overhead</p>
+                <div class="metric-cell__nums">
+                  <span class="metric-before mono">4 apps</span>
+                  <span class="metric-after mono">0 apps</span>
+                </div>
+                <span class="metric-delta">Native OS 2.0 Liquid</span>
+              </div>
+            </div>
+
+            <div class="table-block">
+              <h2 class="section-heading">Before vs. After Storefront Audit Matrix</h2>
+              <div class="table-scroll">
+                <table class="audit-table">
+                  <thead>
+                    <tr>
+                      <th>Bottleneck Surface</th>
+                      <th>Legacy Storefront Baseline</th>
+                      <th>Native OS 2.0 Replacement</th>
+                      <th>Benchmark Target</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Hero Product Media</strong></td>
+                      <td>2.4 MB uncompressed PNG loaded lazily via JS gallery slider without width/height</td>
+                      <td>Native Liquid <code class="mono">image_tag</code> with pre-assigned <code class="mono">alt</code>, responsive <code class="mono">widths</code>, <code class="mono">fetchpriority="high"</code>, and head <code class="mono">imagesrcset</code> preload</td>
+                      <td><span class="status-pill status-pill--good">LCP 4.1s to 1.1s</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Variant-Backed Bundle Picker</strong></td>
+                      <td>Third-party bundle widget injecting 168 KB script + shadow DOM repaint after load</td>
+                      <td>Native <code class="mono">harrow-bundle-builder.liquid</code> schema blocks + 5.1 KB gzipped (21.9 KB raw) vanilla ES6 custom element</td>
+                      <td><span class="status-pill status-pill--good">-163 KB JS, 0 CLS</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Slide-Out Cart Drawer</strong></td>
+                      <td>jQuery 3.6 + upsell modal polling <code class="mono">/cart.js</code> on every open with missing focus restoration</td>
+                      <td><code class="mono">harrow-cart-drawer.liquid</code> hydrated via Section Rendering API + <code class="mono">inert</code> modal lock and persistent live status</td>
+                      <td><span class="status-pill status-pill--good">-148 KB JS, WCAG AA</span></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Review &amp; Widget Embeds</strong></td>
+                      <td>Two render-blocking <code class="mono">&lt;script&gt;</code> tags competing with hero media inside <code class="mono">&lt;head&gt;</code></td>
+                      <td><code class="mono">lcp-preload-hygiene.liquid</code> defers secondary embeds to idle while Shopify Checkout stays isolated</td>
+                      <td><span class="status-pill status-pill--good">-98 KB main-thread</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="diff-block">
+              <div class="diff-toolbar">
+                <h2 class="section-heading" style="margin: 0;">Liquid &amp; ES6 Remediation Diffs</h2>
+                <div class="diff-tabs" role="group" aria-label="Select code diff file">
+                  <button type="button" class="diff-tab" aria-pressed="true" data-diff-key="liquid">harrow-bundle-builder.liquid</button>
+                  <button type="button" class="diff-tab" aria-pressed="false" data-diff-key="js">harrow-bundle-cart.js</button>
+                  <button type="button" class="diff-tab" aria-pressed="false" data-diff-key="preload">lcp-preload-hygiene.liquid</button>
+                </div>
+              </div>
+
+              <div class="diff-frame">
+                <div class="diff-frame__head">
+                  <span class="mono" id="diff-filename">shopify-theme/sections/harrow-bundle-builder.liquid</span>
+                  <span id="diff-caption">Pre-assigned alt + preview_image safe Liquid image_tag replacing legacy app embed</span>
+                </div>
+                <pre class="diff-pre" id="diff-output"></pre>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="section-heading">Duplicate-Theme Staging &amp; Handoff Workflow</h2>
+              <div class="checklist-grid">
+                <div class="checklist-item">
+                  <span class="checklist-num mono">01</span>
+                  <div>
+                    <h3>Clone Live Theme First</h3>
+                    <p>Duplicate the production Shopify theme into an unpublished staging copy before modifying Liquid templates or script order.</p>
+                  </div>
+                </div>
+                <div class="checklist-item">
+                  <span class="checklist-num mono">02</span>
+                  <div>
+                    <h3>Inventory App Embeds</h3>
+                    <p>Catalog every active script tag in theme.liquid and Shopify App Embeds, recording transfer size and main-thread blocking cost.</p>
+                  </div>
+                </div>
+                <div class="checklist-item">
+                  <span class="checklist-num mono">03</span>
+                  <div>
+                    <h3>Build Variant-Backed OS 2.0 Sections</h3>
+                    <p>Replace heavy app widgets with merchant-editable schema blocks bound to real product variants, native image_tag outputs, and explicit escape filters.</p>
+                  </div>
+                </div>
+                <div class="checklist-item">
+                  <span class="checklist-num mono">04</span>
+                  <div>
+                    <h3>Protect Native Checkout &amp; Locales</h3>
+                    <p>Use locale-safe Shopify routes, fall back cleanly to /cart if section rendering fails, and keep Shop Pay and Shopify Checkout untouched.</p>
+                  </div>
+                </div>
+                <div class="checklist-item">
+                  <span class="checklist-num mono">05</span>
+                  <div>
+                    <h3>Verify Mobile 390px &amp; Keyboard A11y</h3>
+                    <p>Audit drawer focus preservation across quantity updates, Escape dismissal, persistent aria-live announcements, and zero overflow at 390px.</p>
+                  </div>
+                </div>
+                <div class="checklist-item">
+                  <span class="checklist-num mono">06</span>
+                  <div>
+                    <h3>Merchant Handoff &amp; Rollback</h3>
+                    <p>Deliver a plain-English Theme Editor guide and keep the untouched pre-migration backup theme ready for instant one-click rollback.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p>
+          Harrow &amp; Kiln is a fictional architectural ceramics concept built as a Shopify OS 2.0 Liquid, AJAX cart, and storefront speed-optimization reference specimen. Performance metrics represent an illustrative staging benchmark against a legacy multi-app baseline. Bag interactions are simulated locally with zero payment processing.
+        </p>
+        <span class="mono">Shopify OS 2.0 Reference Specimen</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ACCESSIBLE SLIDE-OUT AJAX CART DRAWER -->
+  <div
+    id="cart-drawer"
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    hidden
+  >
+    <div class="drawer__backdrop" data-close-drawer></div>
+    <div class="drawer__panel" id="drawer-panel" tabindex="-1">
+      <div class="sr-only" aria-live="polite" aria-atomic="true" id="drawer-live-status"></div>
+
+      <header class="drawer__header">
+        <div class="drawer__title-group">
+          <h2 id="drawer-title" class="drawer__title">Your Bag</h2>
+          <span class="mono" id="drawer-count-label">(0)</span>
+        </div>
+        <button type="button" class="drawer__close" data-close-drawer aria-label="Close bag drawer">
+          Close
+        </button>
+      </header>
+
+      <div class="drawer__shipping">
+        <p class="drawer__shipping-text" id="drawer-shipping-copy">
+          Add <strong class="mono">$200</strong> for estimated complimentary domestic insured courier (destination confirmed at checkout).
+        </p>
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-label="Estimated domestic free shipping threshold progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          id="shipping-progress-bar"
+        >
+          <div class="progress-fill" id="shipping-progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="drawer__body" id="drawer-body"></div>
+
+      <footer class="drawer__footer" id="drawer-footer" hidden>
+        <div class="drawer__sum-row drawer__sum-row--discount" id="drawer-discount-row" hidden>
+          <span>Total discounts</span>
+          <span class="mono" id="drawer-discount-val">-$0</span>
+        </div>
+        <div class="drawer__sum-row drawer__sum-row--total">
+          <span>Subtotal</span>
+          <span class="mono" id="drawer-subtotal">$0</span>
+        </div>
+        <button type="button" class="cta-primary" id="preview-checkout-btn">
+          <span>Preview Checkout</span>
+          <span class="mono" id="drawer-cta-total">$0</span>
+        </button>
+        <p class="drawer__preview-msg" id="checkout-sim-msg" hidden>
+          Simulated zero-payment preview: in a live Shopify store, this form posts directly to native Shopify Checkout (/cart).
+        </p>
+        <p class="drawer__api-log mono" id="drawer-api-log" aria-hidden="true">
+          Simulated local preview (GET /?sections=harrow-cart-drawer)
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var BASE_PRICE = 148;
+      var CUP_ADDON = 32;
+      var FREE_SHIP_THRESHOLD = 200;
+
+      var state = {
+        mode: 'storefront',
+        glaze: 'Cobalt Glaze',
+        sku: 'CBLT',
+        note: 'High-fire matte cobalt oxide glaze over iron-rich stoneware clay.',
+        tierId: 'pair',
+        tierLabel: 'Pair Set (2 Cups)',
+        cups: 2,
+        discountPct: 10,
+        cart: [],
+        lastTrigger: null,
+        inertNodes: [],
+        previousOverflow: '',
+        apiEvent: 'Simulated local preview (GET /?sections=harrow-cart-drawer)'
+      };
+
+      var DIFFS = {
+        liquid: {
+          filename: 'shopify-theme/sections/harrow-bundle-builder.liquid',
+          caption: 'Pre-assigned alt + preview_image safe Liquid image_tag replacing legacy app embed',
+          lines: [
+            { t: 'del', s: '- <!-- Legacy 3rd-party bundle widget & lazy-loaded 2.4MB PNG hero -->' },
+            { t: 'del', s: '- <div id="bundle-app-root" data-app-id="88412"></div>' },
+            { t: 'del', s: '- <img class="lazyload" data-src="{{ product.featured_image | img_url: \'master\' }}">' },
+            { t: 'add', s: '+ {%- assign featured_image = featured_media.preview_image | default: featured_media -%}' },
+            { t: 'add', s: '+ {%- assign hero_alt = featured_media.alt | default: section.settings.heading -%}' },
+            { t: 'add', s: '+ {{ featured_image | image_url: width: 1920 | image_tag:' },
+            { t: 'add', s: '+   widths: \'480, 768, 1080, 1440, 1920\',' },
+            { t: 'add', s: '+   sizes: \'(min-width: 1024px) 58vw, 100vw\',' },
+            { t: 'add', s: '+   loading: \'eager\', fetchpriority: \'high\',' },
+            { t: 'add', s: '+   width: featured_image.width, height: featured_image.height,' },
+            { t: 'add', s: '+   alt: hero_alt }}' },
+            { t: 'ctx', s: '  {%- for block in section.blocks -%}' },
+            { t: 'add', s: '+   {%- if block.type == \'bundle_tier\' -%}' },
+            { t: 'add', s: '+     <button type="button" data-tier-btn data-option-value="{{ block.settings.option_value | escape }}">' },
+            { t: 'add', s: '+       {{ block.settings.tier_label | escape }}' },
+            { t: 'add', s: '+     </button>' },
+            { t: 'add', s: '+   {%- endif -%}' },
+            { t: 'ctx', s: '  {%- endfor -%}' }
+          ]
+        },
+        js: {
+          filename: 'shopify-theme/assets/harrow-bundle-cart.js',
+          caption: 'IIFE-wrapped ES6 using locale-safe routes, safe JSON parsing, and /cart fallback',
+          lines: [
+            { t: 'del', s: '- $.post(\'/cart/add.js\', $(form).serialize(), function () {' },
+            { t: 'del', s: '-   $.getJSON(\'/cart.js\', function (cart) { renderLegacyModal(cart); });' },
+            { t: 'del', s: '- });' },
+            { t: 'add', s: '+ (() => {' },
+            { t: 'add', s: '+   const root = (window.Shopify?.routes?.root || \'/\');' },
+            { t: 'add', s: '+   const res = await fetch(this.cartAddUrl || `${root}cart/add.js`, {' },
+            { t: 'add', s: '+     method: \'POST\', signal: this.abortController.signal,' },
+            { t: 'add', s: '+     headers: { \'Content-Type\': \'application/json\', Accept: \'application/json\' },' },
+            { t: 'add', s: '+     body: JSON.stringify({ items: [lineItem], sections: sectionId })' },
+            { t: 'add', s: '+   });' },
+            { t: 'add', s: '+   const data = await safeParseJson(res); // handles 429/5xx HTML cleanly' },
+            { t: 'add', s: '+   if (!res.ok) throw new Error(data?.description || `HTTP ${res.status}`);' },
+            { t: 'add', s: '+   const ok = drawer.hydrateFromSectionHtml(data?.sections?.[sectionId]);' },
+            { t: 'add', s: '+   if (ok) drawer.open(this.submitBtn); else window.location.assign(`${root}cart`);' },
+            { t: 'add', s: '+ })();' }
+          ]
+        },
+        preload: {
+          filename: 'shopify-theme/snippets/lcp-preload-hygiene.liquid',
+          caption: 'Preloading preview_image imagesrcset matching image_tag widths + idle widget deferral',
+          lines: [
+            { t: 'del', s: '- <script src="https://cdn.legacy-reviews.example/widget.js"><\/script>' },
+            { t: 'del', s: '- <script src="https://cdn.upsell-popup.example/drawer.min.js"><\/script>' },
+            { t: 'add', s: '+ {%- assign lcp_media = hero_media | default: product.selected_or_first_available_variant.featured_media | default: product.featured_media -%}' },
+            { t: 'add', s: '+ {%- assign lcp_image = lcp_media.preview_image | default: lcp_media -%}' },
+            { t: 'add', s: '+ <link rel="preload" as="image"' },
+            { t: 'add', s: '+   href="{{ lcp_image | image_url: width: 1080 }}"' },
+            { t: 'add', s: '+   imagesrcset="{{ lcp_srcset | strip_newlines | strip }}"' },
+            { t: 'add', s: '+   imagesizes="(min-width: 1024px) 58vw, 100vw"' },
+            { t: 'add', s: '+   fetchpriority="high">' },
+            { t: 'ctx', s: '  /* Shopify Checkout runs outside theme.liquid and stays isolated */' },
+            { t: 'add', s: '+ window.requestIdleCallback(hydrateDeferredEmbeds, { timeout: 2200 });' }
+          ]
+        }
+      };
+
+      var modeButtons = Array.from(document.querySelectorAll('[data-mode-btn]'));
+      var panelStorefront = document.getElementById('panel-storefront');
+      var panelTeardown = document.getElementById('panel-teardown');
+
+      var glazeBtns = Array.from(document.querySelectorAll('[data-glaze]'));
+      var tierBtns = Array.from(document.querySelectorAll('[data-tier-id]'));
+      var pdpPriceEl = document.getElementById('pdp-price');
+      var pdpCompareEl = document.getElementById('pdp-compare');
+      var pdpSavingsEl = document.getElementById('pdp-savings');
+      var glazeLabelEl = document.getElementById('selected-glaze-label');
+      var glazeNoteEl = document.getElementById('selected-glaze-note');
+      var activeSkuEl = document.getElementById('active-sku');
+      var shippingQualifyEl = document.getElementById('shipping-qualify');
+      var ctaPriceEl = document.getElementById('cta-price');
+
+      var drawer = document.getElementById('cart-drawer');
+      var drawerPanel = document.getElementById('drawer-panel');
+      var drawerLiveStatus = document.getElementById('drawer-live-status');
+      var openBagBtn = document.getElementById('open-bag-btn');
+      var headerBagCount = document.getElementById('header-bag-count');
+      var drawerCountLabel = document.getElementById('drawer-count-label');
+      var drawerBody = document.getElementById('drawer-body');
+      var drawerFooter = document.getElementById('drawer-footer');
+      var drawerSubtotal = document.getElementById('drawer-subtotal');
+      var drawerCtaTotal = document.getElementById('drawer-cta-total');
+      var drawerDiscountRow = document.getElementById('drawer-discount-row');
+      var drawerDiscountVal = document.getElementById('drawer-discount-val');
+      var drawerShippingCopy = document.getElementById('drawer-shipping-copy');
+      var shippingProgressBar = document.getElementById('shipping-progress-bar');
+      var shippingProgressFill = document.getElementById('shipping-progress-fill');
+      var checkoutSimMsg = document.getElementById('checkout-sim-msg');
+      var drawerApiLog = document.getElementById('drawer-api-log');
+
+      function computePrice(cups, discountPct) {
+        var gross = BASE_PRICE + Math.max(0, cups - 1) * CUP_ADDON;
+        var discount = Math.round((gross * discountPct) / 100);
+        return { gross: gross, discount: discount, net: gross - discount };
+      }
+
+      function announceDrawer(msg) {
+        if (!drawerLiveStatus || !msg) return;
+        drawerLiveStatus.textContent = '';
+        window.requestAnimationFrame(function () {
+          drawerLiveStatus.textContent = msg;
+        });
+      }
+
+      function setMode(nextMode) {
+        state.mode = nextMode;
+        modeButtons.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.modeBtn === nextMode));
+        });
+        panelStorefront.hidden = nextMode !== 'storefront';
+        panelTeardown.hidden = nextMode !== 'teardown';
+      }
+
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMode(btn.dataset.modeBtn);
+        });
+      });
+
+      document.querySelectorAll('[data-nav-mode]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          setMode(link.dataset.navMode);
+        });
+      });
+
+      function renderPdp() {
+        var calc = computePrice(state.cups, state.discountPct);
+        pdpPriceEl.textContent = '$' + calc.net;
+        ctaPriceEl.textContent = '$' + calc.net;
+        glazeLabelEl.textContent = state.glaze;
+        glazeNoteEl.textContent = state.note;
+        activeSkuEl.textContent = 'HK-RITUAL-' + state.sku + '-' + state.cups;
+
+        if (calc.discount > 0) {
+          pdpCompareEl.textContent = '$' + calc.gross;
+          pdpCompareEl.hidden = false;
+          pdpSavingsEl.textContent = 'Save $' + calc.discount + ' (' + state.discountPct + '%)';
+          pdpSavingsEl.hidden = false;
+        } else {
+          pdpCompareEl.hidden = true;
+          pdpSavingsEl.hidden = true;
+        }
+
+        if (calc.net >= FREE_SHIP_THRESHOLD) {
+          shippingQualifyEl.textContent = 'Eligible for free domestic courier (confirmed at checkout)';
+        } else {
+          shippingQualifyEl.textContent = 'Add $' + (FREE_SHIP_THRESHOLD - calc.net) + ' (Free at $200, confirmed at checkout)';
+        }
+      }
+
+      glazeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          glazeBtns.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-checked', String(active));
+          });
+          state.glaze = btn.dataset.glaze;
+          state.sku = btn.dataset.sku;
+          state.note = btn.dataset.note;
+          renderPdp();
+        });
+      });
+
+      tierBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tierBtns.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-checked', String(active));
+          });
+          state.tierId = btn.dataset.tierId;
+          state.tierLabel = btn.dataset.tierLabel;
+          state.cups = parseInt(btn.dataset.cups, 10);
+          state.discountPct = parseInt(btn.dataset.discount, 10);
+          renderPdp();
+        });
+      });
+
+      function restoreDrawerFocus(focusTarget) {
+        if (drawer.hidden) return;
+        if (focusTarget && focusTarget.key) {
+          var selector = focusTarget.delta
+            ? '[data-key="' + focusTarget.key + '"][data-qty-delta="' + focusTarget.delta + '"]'
+            : '[data-key="' + focusTarget.key + '"]';
+          var match = drawerBody.querySelector(selector) || drawerBody.querySelector('[data-key="' + focusTarget.key + '"]');
+          if (match) {
+            match.focus({ preventScroll: true });
+            return;
+          }
+        }
+        drawerPanel.focus({ preventScroll: true });
+      }
+
+      function renderDrawer(focusTarget) {
+        var totalQty = 0;
+        var netTotal = 0;
+        var discountTotal = 0;
+
+        state.cart.forEach(function (item) {
+          totalQty += item.qty;
+          netTotal += item.unitNet * item.qty;
+          discountTotal += item.unitDiscount * item.qty;
+        });
+
+        headerBagCount.textContent = String(totalQty);
+        drawerCountLabel.textContent = '(' + totalQty + ')';
+
+        var pct = Math.min(100, Math.round((netTotal / FREE_SHIP_THRESHOLD) * 100));
+        shippingProgressFill.style.width = pct + '%';
+        shippingProgressBar.setAttribute('aria-valuenow', String(pct));
+
+        if (netTotal >= FREE_SHIP_THRESHOLD) {
+          drawerShippingCopy.innerHTML = 'Eligible for complimentary domestic insured courier (destination confirmed at checkout).';
+        } else {
+          drawerShippingCopy.innerHTML =
+            'Add <strong class="mono">$' + (FREE_SHIP_THRESHOLD - netTotal) + '</strong> for estimated complimentary domestic insured courier (destination confirmed at checkout).';
+        }
+
+        drawerApiLog.textContent = state.apiEvent;
+
+        if (state.cart.length === 0) {
+          drawerFooter.hidden = true;
+          checkoutSimMsg.hidden = true;
+          drawerBody.innerHTML =
+            '<div class="drawer__empty">' +
+            '<p>Your bag is currently empty. Select a stoneware glaze and cup set, or quick-add our Pair Set below.</p>' +
+            '<button type="button" class="cta-primary" id="quick-add-pair"><span>Quick-Add Pair Set (Cobalt)</span><span class="mono">$162</span></button>' +
+            '</div>';
+          var quickBtn = document.getElementById('quick-add-pair');
+          if (quickBtn) {
+            quickBtn.addEventListener('click', function () {
+              addCurrentToCart(true);
+            });
+          }
+          if (focusTarget) restoreDrawerFocus(null);
+          return;
+        }
+
+        var html = '<ul class="drawer__list">';
+        state.cart.forEach(function (item) {
+          html +=
+            '<li class="drawer__item">' +
+            '<img src="./assets/harrow-kiln-espresso.jpg" alt="" width="76" height="76" class="drawer__thumb">' +
+            '<div>' +
+            '<div class="drawer__item-head">' +
+            '<p class="drawer__item-name">Kiln Ritual Set</p>' +
+            '<span class="drawer__item-price mono">$' + (item.unitNet * item.qty) + '</span>' +
+            '</div>' +
+            '<p class="drawer__item-meta">' + item.glaze + ' / ' + item.tierLabel + ' <span class="mono">(' + item.sku + ')</span></p>' +
+            '<div class="drawer__item-controls">' +
+            '<div class="stepper" role="group" aria-label="Quantity for ' + item.glaze + ' ' + item.tierLabel + '">' +
+            '<button type="button" class="stepper__btn" data-qty-delta="-1" data-key="' + item.key + '" aria-label="Decrease quantity">-</button>' +
+            '<span class="stepper__val mono">' + item.qty + '</span>' +
+            '<button type="button" class="stepper__btn" data-qty-delta="1" data-key="' + item.key + '" aria-label="Increase quantity">+</button>' +
+            '</div>' +
+            '<button type="button" class="drawer__remove" data-remove-key="' + item.key + '">Remove</button>' +
+            '</div>' +
+            '</div>' +
+            '</li>';
+        });
+        html += '</ul>';
+        drawerBody.innerHTML = html;
+
+        drawerFooter.hidden = false;
+        drawerSubtotal.textContent = '$' + netTotal;
+        drawerCtaTotal.textContent = '$' + netTotal;
+        if (discountTotal > 0) {
+          drawerDiscountVal.textContent = '-$' + discountTotal;
+          drawerDiscountRow.hidden = false;
+        } else {
+          drawerDiscountRow.hidden = true;
+        }
+
+        if (focusTarget) {
+          restoreDrawerFocus(focusTarget);
+        }
+        announceDrawer('Bag updated: ' + totalQty + ' item' + (totalQty === 1 ? '' : 's') + ', subtotal $' + netTotal + '.');
+      }
+
+      function addCurrentToCart(forcePair) {
+        var glaze = forcePair ? 'Cobalt Glaze' : state.glaze;
+        var skuCode = forcePair ? 'CBLT' : state.sku;
+        var tierId = forcePair ? 'pair' : state.tierId;
+        var tierLabel = forcePair ? 'Pair Set (2 Cups)' : state.tierLabel;
+        var cups = forcePair ? 2 : state.cups;
+        var discountPct = forcePair ? 10 : state.discountPct;
+        var calc = computePrice(cups, discountPct);
+        var key = skuCode + '-' + tierId;
+
+        var existing = state.cart.find(function (i) { return i.key === key; });
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.cart.push({
+            key: key,
+            glaze: glaze,
+            tierLabel: tierLabel,
+            sku: 'HK-RITUAL-' + skuCode + '-' + cups,
+            unitNet: calc.net,
+            unitDiscount: calc.discount,
+            qty: 1
+          });
+        }
+        state.apiEvent = 'Simulated local preview (POST /cart/add.js + sections=harrow-cart-drawer)';
+        checkoutSimMsg.hidden = true;
+        renderDrawer(null);
+      }
+
+      function getFocusables(container) {
+        return Array.from(
+          container.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter(function (el) { return el.offsetParent !== null; });
+      }
+
+      function handleDrawerKeydown(e) {
+        if (drawer.hidden) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeDrawer();
+          return;
+        }
+        if (e.key !== 'Tab') return;
+        var focusables = getFocusables(drawerPanel);
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+
+      function lockBodyBackground() {
+        state.inertNodes = [];
+        Array.from(document.body.children).forEach(function (child) {
+          if (!child.contains(drawer) && child !== drawer && !child.inert) {
+            child.inert = true;
+            state.inertNodes.push(child);
+          }
+        });
+        state.previousOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
+      }
+
+      function unlockBodyBackground() {
+        state.inertNodes.forEach(function (node) {
+          node.inert = false;
+        });
+        state.inertNodes = [];
+        document.documentElement.style.overflow = state.previousOverflow;
+      }
+
+      function openDrawer(triggerEl) {
+        state.lastTrigger = triggerEl || document.activeElement;
+        renderDrawer(null);
+        drawer.hidden = false;
+        lockBodyBackground();
+        document.addEventListener('keydown', handleDrawerKeydown);
+        drawerPanel.focus({ preventScroll: true });
+      }
+
+      function closeDrawer() {
+        if (drawer.hidden) return;
+        drawer.hidden = true;
+        unlockBodyBackground();
+        document.removeEventListener('keydown', handleDrawerKeydown);
+        if (state.lastTrigger && typeof state.lastTrigger.focus === 'function') {
+          state.lastTrigger.focus({ preventScroll: true });
+        }
+      }
+
+      document.getElementById('bundle-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        addCurrentToCart(false);
+        openDrawer(document.getElementById('add-to-bag-btn'));
+      });
+
+      openBagBtn.addEventListener('click', function () {
+        openDrawer(openBagBtn);
+      });
+
+      drawer.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close-drawer]')) {
+          closeDrawer();
+          return;
+        }
+        var qtyBtn = e.target.closest('[data-qty-delta]');
+        if (qtyBtn) {
+          var deltaStr = qtyBtn.dataset.qtyDelta;
+          var delta = parseInt(deltaStr, 10);
+          var key = qtyBtn.dataset.key;
+          var item = state.cart.find(function (i) { return i.key === key; });
+          if (item) {
+            item.qty += delta;
+            if (item.qty <= 0) {
+              state.cart = state.cart.filter(function (i) { return i.key !== key; });
+            }
+            state.apiEvent = 'Simulated local preview (POST /cart/change.js + sections=harrow-cart-drawer)';
+            renderDrawer({ key: key, delta: deltaStr });
+          }
+          return;
+        }
+        var remBtn = e.target.closest('[data-remove-key]');
+        if (remBtn) {
+          var remKey = remBtn.dataset.removeKey;
+          state.cart = state.cart.filter(function (i) { return i.key !== remKey; });
+          state.apiEvent = 'Simulated local preview (POST /cart/change.js qty=0 + sections=harrow-cart-drawer)';
+          renderDrawer({ key: null });
+          announceDrawer('Item removed from bag.');
+        }
+      });
+
+      document.getElementById('preview-checkout-btn').addEventListener('click', function () {
+        checkoutSimMsg.hidden = false;
+      });
+
+      /* Diff Viewer */
+      var diffButtons = Array.from(document.querySelectorAll('[data-diff-key]'));
+      var diffFilename = document.getElementById('diff-filename');
+      var diffCaption = document.getElementById('diff-caption');
+      var diffOutput = document.getElementById('diff-output');
+
+      function renderDiff(key) {
+        var entry = DIFFS[key] || DIFFS.liquid;
+        diffButtons.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.diffKey === key));
+        });
+        diffFilename.textContent = entry.filename;
+        diffCaption.textContent = entry.caption;
+        diffOutput.innerHTML = '';
+        entry.lines.forEach(function (line) {
+          var span = document.createElement('span');
+          span.className = 'diff-line diff-line--' + line.t;
+          span.textContent = line.s;
+          diffOutput.appendChild(span);
+        });
+      }
+
+      diffButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          renderDiff(btn.dataset.diffKey);
+        });
+      });
+
+      renderPdp();
+      renderDrawer(null);
+      renderDiff('liquid');
+    })();
+  </script>
+</body>
+</html>

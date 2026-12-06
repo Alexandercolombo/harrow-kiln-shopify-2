@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1600, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Harrow &amp; Kiln | Slide 2: Shopify OS 2.0 Liquid Schema &amp; Section Rendering API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #F6F4EF;
+      --surface: #FDFCF9;
+      --surface-muted: #EFECE5;
+      --ink: #1F1916;
+      --ink-secondary: #5A514B;
+      --border: #DDD7CB;
+      --border-strong: #BFB7A8;
+      --cobalt: #1E4D8C;
+      --cobalt-tint: #EAEFF6;
+      --sage: #215B3E;
+      --sage-tint: #EAF2ED;
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1600px;
+      height: 1200px;
+      max-width: 1600px;
+      overflow: hidden;
+      background-color: var(--ground);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background-color: var(--cobalt); color: var(--surface); }
+
+    .mono, code, pre {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-variant-ligatures: none;
+    }
+
+    .canvas {
+      width: 1600px;
+      height: 1200px;
+      padding: 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .slide-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+
+    .slide-sub {
+      margin: 0;
+      font-size: 18px;
+      color: var(--ink-secondary);
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .badge--cobalt {
+      background-color: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+
+    .main-grid {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 760px 660px;
+      gap: 36px;
+      min-height: 0;
+    }
+
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background-color: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel__title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .panel__tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cobalt);
+      background-color: var(--cobalt-tint);
+      padding: 3px 9px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .code-body {
+      margin: 0;
+      padding: 22px 24px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ink);
+      overflow: hidden;
+      flex: 1 1 auto;
+    }
+
+    .tok-k { color: var(--cobalt); font-weight: 500; }
+    .tok-s { color: var(--sage); }
+    .tok-c { color: var(--ink-secondary); }
+    .tok-n { color: #7C431C; }
+
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      min-height: 0;
+    }
+
+    .schema-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .schema-table th,
+    .schema-table td {
+      padding: 13px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .schema-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background-color: var(--ground);
+    }
+
+    .schema-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .pill-sage {
+      display: inline-block;
+      background-color: var(--sage-tint);
+      color: var(--sage);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .slide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-strong);
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .foot-files {
+      display: flex;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <header class="slide-head">
+      <div>
+        <h1 class="slide-title">Inside the Shopify OS 2.0 Liquid Architecture</h1>
+        <p class="slide-sub">Merchant-editable {% schema %} blocks, native image_tag LCP rendering, and Section Rendering API AJAX cart updates.</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge badge--cobalt">Native Liquid</span>
+        <span class="badge">Zero jQuery</span>
+        <span class="badge">Schema Validated</span>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left: Liquid & Schema -->
+      <section class="panel" aria-label="Liquid section implementation">
+        <div class="panel__head">
+          <span class="panel__title mono">sections/harrow-bundle-builder.liquid</span>
+          <span class="panel__tag">OS 2.0 Native Section</span>
+        </div>
+        <pre class="code-body"><span class="tok-c">{% comment %} Pre-assign alt and resolve preview_image safely {% endcomment %}</span>
+<span class="tok-k">{%- assign</span> featured_image = featured_media.preview_image | default: featured_media <span class="tok-k">-%}</span>
+<span class="tok-k">{%- assign</span> hero_alt = featured_media.alt | default: section.settings.heading <span class="tok-k">-%}</span>
+{{ featured_image
+  | <span class="tok-k">image_url</span>: width: <span class="tok-n">1920</span>
+  | <span class="tok-k">image_tag</span>:
+    widths: <span class="tok-s">'480, 768, 1080, 1440, 1920'</span>,
+    sizes: <span class="tok-s">'(min-width: 1024px) 58vw, 100vw'</span>,
+    loading: <span class="tok-s">'eager'</span>,
+    fetchpriority: <span class="tok-s">'high'</span>,
+    width: featured_image.width,
+    height: featured_image.height,
+    alt: hero_alt
+}}
+
+<span class="tok-c">{% comment %} Variant-backed {% schema %} blocks (no fake IDs) {% endcomment %}</span>
+<span class="tok-k">{% schema %}</span>
+{
+  <span class="tok-s">"name"</span>: <span class="tok-s">"Harrow Bundle Builder"</span>,
+  <span class="tok-s">"settings"</span>: [
+    { <span class="tok-s">"type"</span>: <span class="tok-s">"product"</span>, <span class="tok-s">"id"</span>: <span class="tok-s">"product"</span>, <span class="tok-s">"label"</span>: <span class="tok-s">"Ritual set product"</span> },
+    { <span class="tok-s">"type"</span>: <span class="tok-s">"number"</span>,  <span class="tok-s">"id"</span>: <span class="tok-s">"free_shipping_threshold_cents"</span>, <span class="tok-s">"default"</span>: <span class="tok-n">20000</span> }
+  ],
+  <span class="tok-s">"blocks"</span>: [
+    { <span class="tok-s">"type"</span>: <span class="tok-s">"glaze_variant"</span>, <span class="tok-s">"name"</span>: <span class="tok-s">"Glaze Finish (Option 1)"</span>, <span class="tok-s">"limit"</span>: <span class="tok-n">6</span> },
+    { <span class="tok-s">"type"</span>: <span class="tok-s">"bundle_tier"</span>,   <span class="tok-s">"name"</span>: <span class="tok-s">"Bundle Tier (Option 2)"</span>,  <span class="tok-s">"limit"</span>: <span class="tok-n">4</span> },
+    { <span class="tok-s">"type"</span>: <span class="tok-s">"ceramic_spec"</span>,  <span class="tok-s">"name"</span>: <span class="tok-s">"Ceramic Specification"</span>,   <span class="tok-s">"limit"</span>: <span class="tok-n">8</span> }
+  ]
+}
+<span class="tok-k">{% endschema %}</span></pre>
+      </section>
+
+      <!-- Right: Section Rendering API + Merchant Mapping -->
+      <div class="right-stack">
+        <section class="panel" aria-label="AJAX Cart ES6 custom element">
+          <div class="panel__head">
+            <span class="panel__title mono">assets/harrow-bundle-cart.js</span>
+            <span class="panel__tag">5.1 KB Gzipped (21.9 KB Raw)</span>
+          </div>
+          <pre class="code-body" style="padding:16px 20px;font-size:12.5px;line-height:1.56"><span class="tok-c">// IIFE-wrapped for safe Shopify Theme Editor reloads</span>
+(() => {
+  <span class="tok-k">const</span> root = (window.Shopify?.routes?.root || <span class="tok-s">'/'</span>);
+  <span class="tok-k">const</span> res = <span class="tok-k">await</span> fetch(<span class="tok-k">this</span>.cartAddUrl || `${root}cart/add.js`, {
+    method: <span class="tok-s">'POST'</span>,
+    headers: { <span class="tok-s">'Content-Type'</span>: <span class="tok-s">'application/json'</span> },
+    signal: <span class="tok-k">this</span>.abortController.signal,
+    body: JSON.stringify({
+      items: [{ id: variant.id, quantity: <span class="tok-n">1</span>, properties }],
+      sections: sectionId
+    })
+  });
+  <span class="tok-k">const</span> data = <span class="tok-k">await</span> safeParseJson(res); <span class="tok-c">// safe on 429/5xx HTML</span>
+  <span class="tok-k">if</span> (!res.ok) <span class="tok-k">throw new</span> Error(data?.description || `HTTP ${res.status}`);
+  <span class="tok-k">const</span> ok = drawer.hydrateFromSectionHtml(data?.sections?.[sectionId]);
+  <span class="tok-k">if</span> (ok) drawer.open(<span class="tok-k">this</span>.submitBtn); <span class="tok-k">else</span> location.assign(`${root}cart`);
+})();</pre>
+        </section>
+
+        <section class="panel" aria-label="Merchant Theme Editor controls">
+          <div class="panel__head">
+            <span class="panel__title">Merchant Controls in Shopify Theme Editor</span>
+            <span class="panel__tag">Zero Monthly App Fees</span>
+          </div>
+          <table class="schema-table">
+            <thead>
+              <tr>
+                <th>Theme Editor Control</th>
+                <th>Schema Binding</th>
+                <th>App Replaced</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Glaze Finish Swatches</strong></td>
+                <td class="mono">block.glaze_variant</td>
+                <td><span class="pill-sage">Swatch App Removed</span></td>
+              </tr>
+              <tr>
+                <td><strong>Tiered Cup Discounts</strong></td>
+                <td class="mono">block.bundle_tier</td>
+                <td><span class="pill-sage">Bundle App Removed</span></td>
+              </tr>
+              <tr>
+                <td><strong>Courier Free-Ship Bar</strong></td>
+                <td class="mono">free_shipping_threshold</td>
+                <td><span class="pill-sage">Cart Upsell Removed</span></td>
+              </tr>
+              <tr>
+                <td><strong>Kiln Spec Matrix</strong></td>
+                <td class="mono">block.ceramic_spec</td>
+                <td><span class="pill-sage">Tab Widget Removed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+
+    <footer class="slide-foot">
+      <div class="foot-files mono">
+        <span>harrow-bundle-builder.liquid</span>
+        <span>harrow-cart-drawer.liquid</span>
+        <span>lcp-preload-hygiene.liquid</span>
+        <span>harrow-bundle-cart.js</span>
+      </div>
+      <span class="mono">02 / 03</span>
+    </footer>
+  </div>
+</body>
+</html>

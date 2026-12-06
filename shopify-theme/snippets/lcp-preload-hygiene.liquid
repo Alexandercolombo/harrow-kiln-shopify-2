@@ -1,0 +1,73 @@
+{% comment %}
+  Harrow & Kiln - LCP Preload & Non-Critical App Script Hygiene Snippet
+  Render inside layout/theme.liquid <head> before theme stylesheets:
+    {% render 'lcp-preload-hygiene', hero_media: product.selected_or_first_available_variant.featured_media %}
+
+  Notes:
+  - Preloads the above-the-fold hero image using responsive imagesrcset and
+    imagesizes matching the rendered image_tag widths so the browser fetches
+    the exact LCP candidate on parse.
+  - Resolves .preview_image so non-image product media (video/3D) never breaks
+    the image_url filter.
+  - Defers non-critical storefront widget mounts marked with
+    type="text/hk-deferred" until idle. Shopify Checkout runs in its own
+    isolated sandbox outside theme.liquid and remains untouched.
+{% endcomment %}
+
+{%- if template.name == 'product' -%}
+  {%- assign lcp_media = hero_media | default: product.selected_or_first_available_variant.featured_media | default: product.featured_media -%}
+  {%- assign lcp_image = lcp_media.preview_image | default: lcp_media -%}
+  {%- if lcp_image != blank -%}
+    {%- capture lcp_srcset -%}
+      {{ lcp_image | image_url: width: 480 }} 480w,
+      {{ lcp_image | image_url: width: 768 }} 768w,
+      {{ lcp_image | image_url: width: 1080 }} 1080w,
+      {{ lcp_image | image_url: width: 1440 }} 1440w,
+      {{ lcp_image | image_url: width: 1920 }} 1920w
+    {%- endcapture -%}
+    <link
+      rel="preload"
+      as="image"
+      href="{{ lcp_image | image_url: width: 1080 }}"
+      imagesrcset="{{ lcp_srcset | strip_newlines | strip }}"
+      imagesizes="(min-width: 1024px) 58vw, 100vw"
+      fetchpriority="high"
+    >
+  {%- endif -%}
+{%- endif -%}
+
+<script>
+  /*
+   * Defer non-critical storefront app embeds marked with [data-hk-deferred-src].
+   * Shopify Checkout runs outside theme.liquid and Shop Pay / native web pixels remain untouched.
+   */
+  (function () {
+    function hydrateDeferredEmbeds() {
+      var nodes = document.querySelectorAll('script[type="text/hk-deferred"][data-hk-deferred-src]');
+      for (var i = 0; i < nodes.length; i += 1) {
+        var placeholder = nodes[i];
+        var src = placeholder.getAttribute('data-hk-deferred-src');
+        if (!src) continue;
+        var script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.defer = true;
+        placeholder.parentNode.replaceChild(script, placeholder);
+      }
+    }
+
+    function scheduleHydration() {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(hydrateDeferredEmbeds, { timeout: 2200 });
+      } else {
+        window.setTimeout(hydrateDeferredEmbeds, 1400);
+      }
+    }
+
+    if (document.readyState === 'complete') {
+      scheduleHydration();
+    } else {
+      window.addEventListener('load', scheduleHydration, { once: true });
+    }
+  })();
+</script>

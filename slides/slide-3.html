@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1600, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Harrow &amp; Kiln | Slide 3: App-Script Speed Teardown &amp; Staging Handoff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #F6F4EF;
+      --surface: #FDFCF9;
+      --surface-muted: #EFECE5;
+      --ink: #1F1916;
+      --ink-secondary: #5A514B;
+      --border: #DDD7CB;
+      --border-strong: #BFB7A8;
+      --cobalt: #1E4D8C;
+      --cobalt-tint: #EAEFF6;
+      --sage: #215B3E;
+      --sage-tint: #EAF2ED;
+      --oxide: #9B2C20;
+      --oxide-tint: #F7ECEA;
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1600px;
+      height: 1200px;
+      max-width: 1600px;
+      overflow: hidden;
+      background-color: var(--ground);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background-color: var(--cobalt); color: var(--surface); }
+
+    .mono, code {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-variant-ligatures: none;
+    }
+
+    .canvas {
+      width: 1600px;
+      height: 1200px;
+      padding: 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .slide-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+
+    .slide-sub {
+      margin: 0;
+      font-size: 18px;
+      color: var(--ink-secondary);
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .badge--cobalt {
+      background-color: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+
+    /* Metrics Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .metric-col {
+      padding: 22px 24px;
+      border-right: 1px solid var(--border);
+    }
+
+    .metric-col:last-child {
+      border-right: 0;
+    }
+
+    .metric-k {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+    }
+
+    .metric-vals {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .val-old {
+      font-size: 17px;
+      color: var(--oxide);
+      text-decoration: line-through;
+    }
+
+    .val-new {
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .delta-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sage);
+      background-color: var(--sage-tint);
+      padding: 3px 9px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    /* Two-column lower section */
+    .lower-grid {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 736px 684px;
+      gap: 36px;
+      min-height: 0;
+    }
+
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 22px;
+      background-color: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel__title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .panel__meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .panel__body {
+      padding: 22px 24px;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Bar chart comparison */
+    .bar-group {
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-group:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .bar-group__head {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+
+    .bar-group__title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .bar-group__sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-strip__k {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .summary-strip__v {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 84px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .bar-track {
+      height: 16px;
+      background-color: var(--surface-muted);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill-old {
+      height: 100%;
+      background-color: var(--oxide);
+    }
+
+    .bar-fill-new {
+      height: 100%;
+      background-color: var(--cobalt);
+    }
+
+    .bar-num {
+      font-size: 13px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Checklist */
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-item:first-child {
+      padding-top: 0;
+    }
+
+    .step-item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 30px;
+      background-color: var(--cobalt-tint);
+      color: var(--cobalt);
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 3px;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 3px;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .slide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-strong);
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <header class="slide-head">
+      <div>
+        <h1 class="slide-title">App-Script Speed Teardown &amp; Staging Handoff</h1>
+        <p class="slide-sub">Illustrative staging benchmark comparing a bloated 4-app legacy theme against native OS 2.0 Liquid, plus duplicate-theme rollout checks.</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge badge--cobalt">Illustrative Benchmark</span>
+        <span class="badge">Checkout Isolated</span>
+        <span class="badge">Rollback Ready</span>
+      </div>
+    </header>
+
+    <section class="metrics-strip" aria-label="Before and after illustrative staging metrics">
+      <div class="metric-col">
+        <div class="metric-k">Illustrative LCP (Mobile 4G)</div>
+        <div class="metric-vals">
+          <span class="val-old mono">4.1s</span>
+          <span class="val-new mono">1.1s</span>
+        </div>
+        <span class="delta-pill">-73% faster hero paint</span>
+      </div>
+      <div class="metric-col">
+        <div class="metric-k">Blocking Storefront JS</div>
+        <div class="metric-vals">
+          <span class="val-old mono">426 KB</span>
+          <span class="val-new mono">16 KB</span>
+        </div>
+        <span class="delta-pill">-410 KB JS removed</span>
+      </div>
+      <div class="metric-col">
+        <div class="metric-k">Cumulative Layout Shift</div>
+        <div class="metric-vals">
+          <span class="val-old mono">0.18</span>
+          <span class="val-new mono">0.00</span>
+        </div>
+        <span class="delta-pill">Zero hero reflow</span>
+      </div>
+      <div class="metric-col">
+        <div class="metric-k">Third-Party Storefront Apps</div>
+        <div class="metric-vals">
+          <span class="val-old mono">4 apps</span>
+          <span class="val-new mono">0 apps</span>
+        </div>
+        <span class="delta-pill">Native OS 2.0 Liquid</span>
+      </div>
+    </section>
+
+    <main class="lower-grid">
+      <section class="panel" aria-label="Before and after bottleneck breakdown">
+        <div class="panel__head">
+          <span class="panel__title">Before vs. After Bottleneck Breakdown</span>
+          <span class="panel__meta mono">Illustrative Staging Scenario</span>
+        </div>
+        <div class="panel__body">
+          <div class="bar-group">
+            <div class="bar-group__head">
+              <span class="bar-group__title">Hero LCP Media Paint</span>
+              <span class="bar-group__sub">2.4 MB lazy PNG slider vs. responsive image_tag + imagesrcset preload</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Legacy Theme</span>
+              <div class="bar-track"><div class="bar-fill-old" style="width:94%"></div></div>
+              <span class="bar-num mono" style="color:var(--oxide)">4.1s</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Native OS 2.0</span>
+              <div class="bar-track"><div class="bar-fill-new" style="width:25%"></div></div>
+              <span class="bar-num mono" style="color:var(--cobalt)">1.1s</span>
+            </div>
+          </div>
+
+          <div class="bar-group">
+            <div class="bar-group__head">
+              <span class="bar-group__title">Bundle Builder &amp; AJAX Cart JavaScript</span>
+              <span class="bar-group__sub">jQuery 3.6 + bundle/upsell widgets vs. ES6 custom element (5.1 KB gzipped / 21.9 KB raw)</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Legacy Apps</span>
+              <div class="bar-track"><div class="bar-fill-old" style="width:96%"></div></div>
+              <span class="bar-num mono" style="color:var(--oxide)">316 KB</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Native ES6</span>
+              <div class="bar-track"><div class="bar-fill-new" style="width:7%"></div></div>
+              <span class="bar-num mono" style="color:var(--cobalt)">5.1 KB</span>
+            </div>
+          </div>
+
+          <div class="bar-group" style="border-bottom:0;margin-bottom:0;padding-bottom:0;">
+            <div class="bar-group__head">
+              <span class="bar-group__title">Head-Blocking Widget &amp; Review Scripts</span>
+              <span class="bar-group__sub">Synchronous head embeds vs. idle-deferred hydration (checkout untouched)</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Legacy Head</span>
+              <div class="bar-track"><div class="bar-fill-old" style="width:88%"></div></div>
+              <span class="bar-num mono" style="color:var(--oxide)">110 KB</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Idle Deferred</span>
+              <div class="bar-track"><div class="bar-fill-new" style="width:11%"></div></div>
+              <span class="bar-num mono" style="color:var(--cobalt)">11.8 KB</span>
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <div>
+              <div class="summary-strip__k">Monthly App Subscription Overhead</div>
+              <div class="summary-strip__v mono">$147/mo legacy -> $0/mo native</div>
+            </div>
+            <div>
+              <div class="summary-strip__k">Shopify Checkout &amp; Shop Pay Impact</div>
+              <div class="summary-strip__v">0 bytes altered on /checkouts</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Duplicate theme staging workflow">
+        <div class="panel__head">
+          <span class="panel__title">Duplicate-Theme Staging &amp; Merchant Handoff</span>
+          <span class="panel__meta mono">6-Step Production Protocol</span>
+        </div>
+        <div class="panel__body">
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num mono">01</span>
+              <div>
+                <h2 class="step-title">Duplicate Live Theme Before Editing</h2>
+                <p class="step-desc">Clone production into an unpublished staging theme so live shoppers see zero interruption during refactors.</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num mono">02</span>
+              <div>
+                <h2 class="step-title">Inventory Every App Script &amp; Embed</h2>
+                <p class="step-desc">Map transfer size and main-thread block time across theme.liquid and Shopify App Embeds before removal.</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num mono">03</span>
+              <div>
+                <h2 class="step-title">Build Native OS 2.0 Schema Sections</h2>
+                <p class="step-desc">Author merchant-editable Liquid blocks with escape filters, responsive image_tag, and vanilla ES6 custom elements.</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num mono">04</span>
+              <div>
+                <h2 class="step-title">Keep Native Checkout Isolated &amp; Locale-Safe</h2>
+                <p class="step-desc">Prefix AJAX requests with Shopify.routes.root, fall back cleanly to /cart, and leave Checkout and Shop Pay untouched.</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num mono">05</span>
+              <div>
+                <h2 class="step-title">Verify 390px Mobile &amp; Drawer Focus A11y</h2>
+                <p class="step-desc">Confirm 0px horizontal overflow, inert background lock, focus preservation across qty mutations, and Escape dismissal.</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num mono">06</span>
+              <div>
+                <h2 class="step-title">Deliver Theme Editor Guide &amp; Rollback Copy</h2>
+                <p class="step-desc">Hand off plain-English admin documentation alongside the untouched pre-migration backup for instant rollback.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="slide-foot">
+      <span>Fictional Harrow &amp; Kiln reference specimen | Illustrative staging benchmark against a 4-app baseline</span>
+      <span class="mono">03 / 03</span>
+    </footer>
+  </div>
+</body>
+</html>

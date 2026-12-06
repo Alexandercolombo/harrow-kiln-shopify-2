@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1600, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Harrow &amp; Kiln | Slide 1: Shopify OS 2.0 Bundle Builder &amp; AJAX Cart Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #F6F4EF;
+      --surface: #FDFCF9;
+      --surface-muted: #EFECE5;
+      --ink: #1F1916;
+      --ink-secondary: #5A514B;
+      --border: #DDD7CB;
+      --border-strong: #BFB7A8;
+      --cobalt: #1E4D8C;
+      --cobalt-tint: #EAEFF6;
+      --sage: #215B3E;
+      --sage-tint: #EAF2ED;
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1600px;
+      height: 1200px;
+      max-width: 1600px;
+      overflow: hidden;
+      background-color: var(--ground);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background-color: var(--cobalt); color: var(--surface); }
+    :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+    .mono, code {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-variant-ligatures: none;
+    }
+
+    .canvas {
+      width: 1600px;
+      height: 1200px;
+      padding: 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    /* Header */
+    .slide-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .slide-sub {
+      margin: 0;
+      font-size: 18px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .badge--cobalt {
+      background-color: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+
+    /* Main Stage */
+    .stage {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 1072px 344px;
+      gap: 40px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    /* Desktop Browser Mockup */
+    .desktop-frame {
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .browser-bar {
+      height: 44px;
+      padding: 0 18px;
+      background-color: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .browser-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--border-strong);
+    }
+
+    .browser-url {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 14px;
+      border-radius: 3px;
+    }
+
+    .browser-tag {
+      font-size: 11px;
+      color: var(--cobalt);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .desktop-viewport {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 690px 380px;
+      min-height: 0;
+      background-color: var(--ground);
+    }
+
+    /* Left Storefront PDP inside Desktop Frame */
+    .pdp-pane {
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--border);
+    }
+
+    .mini-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mini-brand {
+      font-family: var(--font-display);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .mini-links {
+      display: flex;
+      gap: 18px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .mini-pdp-grid {
+      display: grid;
+      grid-template-columns: 332px 1fr;
+      gap: 24px;
+      align-items: start;
+      flex: 1 1 auto;
+    }
+
+    .hero-photo {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .mini-specs {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      padding-top: 12px;
+    }
+
+    .mini-spec-k {
+      font-size: 10px;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+
+    .mini-spec-v {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .buy-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.03;
+      margin: 0 0 8px;
+    }
+
+    .buy-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .buy-price {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .buy-compare {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      text-decoration: line-through;
+    }
+
+    .buy-save {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cobalt);
+      background-color: var(--cobalt-tint);
+      padding: 2px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .mini-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .mini-label span:last-child {
+      font-weight: 400;
+      color: var(--ink-secondary);
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 500;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .swatch-pill.is-active {
+      border-color: var(--cobalt);
+      background-color: var(--cobalt-tint);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .tier-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tier-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-size: 12px;
+    }
+
+    .tier-row.is-active {
+      border-color: var(--cobalt);
+      background-color: var(--cobalt-tint);
+    }
+
+    .tier-row strong {
+      font-weight: 600;
+      display: block;
+    }
+
+    .tier-row small {
+      font-size: 10px;
+      color: var(--ink-secondary);
+    }
+
+    .tier-save {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--cobalt);
+      display: block;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .mini-cta {
+      width: 100%;
+      padding: 11px 14px;
+      background-color: var(--cobalt);
+      color: var(--surface);
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Right AJAX Cart Drawer inside Desktop Frame */
+    .drawer-pane {
+      background-color: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .drawer-head {
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 400;
+      margin: 0;
+    }
+
+    .drawer-ship {
+      padding: 14px 22px;
+      background-color: var(--ground);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-ship p {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 81%;
+      height: 100%;
+      background-color: var(--cobalt);
+    }
+
+    .drawer-items {
+      padding: 18px 22px;
+      flex: 1 1 auto;
+    }
+
+    .drawer-item {
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-thumb {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .drawer-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .drawer-item-meta {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+    }
+
+    .drawer-qty {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      font-size: 12px;
+    }
+
+    .drawer-qty span {
+      padding: 3px 9px;
+    }
+
+    .drawer-api-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background-color: var(--ground);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .drawer-api-box strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .drawer-foot {
+      padding: 16px 22px 20px;
+      background-color: var(--ground);
+      border-top: 1px solid var(--border);
+    }
+
+    .sum-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .sum-line--save {
+      color: var(--sage);
+      font-weight: 600;
+    }
+
+    .sum-line--tot {
+      font-size: 15px;
+      font-weight: 600;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    /* Mobile Frame */
+    .mobile-frame {
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mobile-screen {
+      flex: 1 1 auto;
+      background-color: var(--ground);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .mob-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mob-brand {
+      font-family: var(--font-display);
+      font-size: 22px;
+    }
+
+    .mob-bag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 3px;
+      background-color: var(--cobalt);
+      color: var(--surface);
+      white-space: nowrap;
+    }
+
+    .mob-photo {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .mob-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      line-height: 1.04;
+      margin: 0 0 8px;
+    }
+
+    .mob-price {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mob-swatches {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .mob-tier {
+      padding: 9px 11px;
+      background-color: var(--cobalt-tint);
+      border: 1px solid var(--cobalt);
+      border-radius: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .mob-foot-meta {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Footer Strip */
+    .slide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-strong);
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .foot-metrics {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .foot-metrics strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <header class="slide-head">
+      <div>
+        <h1 class="slide-title">Harrow &amp; Kiln: Shopify OS 2.0 Bundle Builder</h1>
+        <p class="slide-sub">Custom Liquid storefront PDP, tiered bundle picker, and accessible Section Rendering API bag drawer built without third-party apps.</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge badge--cobalt">Shopify OS 2.0</span>
+        <span class="badge">Vanilla ES6</span>
+        <span class="badge">Reference Specimen</span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- Desktop Storefront + Slide-Out Cart Drawer -->
+      <div class="desktop-frame">
+        <div class="browser-bar">
+          <div class="browser-dots" aria-hidden="true">
+            <span class="browser-dot"></span>
+            <span class="browser-dot"></span>
+            <span class="browser-dot"></span>
+          </div>
+          <span class="browser-url mono">harrowandkiln.example/products/kiln-ritual-set</span>
+          <span class="browser-tag mono">1440px Desktop + Live Drawer</span>
+        </div>
+
+        <div class="desktop-viewport">
+          <div class="pdp-pane">
+            <div>
+              <div class="mini-nav">
+                <span class="mini-brand">Harrow &amp; Kiln</span>
+                <div class="mini-links">
+                  <span>Ritual Sets</span>
+                  <span>Kiln Specs</span>
+                  <span>Theme Blocks</span>
+                </div>
+              </div>
+
+              <div class="mini-pdp-grid">
+                <div>
+                  <img src="./assets/harrow-kiln-espresso.jpg" alt="Speckled stoneware pour-over carafe and cobalt glazed espresso cups" class="hero-photo">
+                  <div class="mini-specs">
+                    <div>
+                      <div class="mini-spec-k">Clay Body</div>
+                      <div class="mini-spec-v">Cone 10 Stoneware</div>
+                    </div>
+                    <div>
+                      <div class="mini-spec-k">Carafe / Cup</div>
+                      <div class="mini-spec-v">520 ml / 90 ml</div>
+                    </div>
+                    <div>
+                      <div class="mini-spec-k">Hero Media</div>
+                      <div class="mini-spec-v mono">fetchpriority=high</div>
+                    </div>
+                    <div>
+                      <div class="mini-spec-k">App Scripts</div>
+                      <div class="mini-spec-v">0 Third-Party Apps</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h2 class="buy-title">Kiln Pour-Over &amp; Espresso Ritual Set</h2>
+                  <div class="buy-price-row">
+                    <span class="buy-price mono">$162</span>
+                    <span class="buy-compare mono">$180</span>
+                    <span class="buy-save">Save $18 (10%)</span>
+                  </div>
+
+                  <div class="mini-label">
+                    <span>Glaze Finish</span>
+                    <span>Cobalt Glaze</span>
+                  </div>
+                  <div class="swatch-row">
+                    <span class="swatch-pill is-active"><span class="dot" style="background:#1E4D8C"></span>Cobalt</span>
+                    <span class="swatch-pill"><span class="dot" style="background:#A98F74"></span>Speckled</span>
+                    <span class="swatch-pill"><span class="dot" style="background:#5A514B"></span>Ash</span>
+                  </div>
+
+                  <div class="mini-label">
+                    <span>Cup Bundle</span>
+                    <span>Schema-editable</span>
+                  </div>
+                  <div class="tier-stack">
+                    <div class="tier-row">
+                      <div><strong>Solo Ritual (1 Cup)</strong><small>Carafe + dripper + 1 cup</small></div>
+                      <span class="mono">$148</span>
+                    </div>
+                    <div class="tier-row is-active">
+                      <div><strong>Pair Set (2 Cups)</strong><small>Carafe + dripper + 2 cups</small></div>
+                      <div><span class="mono"><strong>$162</strong></span><span class="tier-save">Save 10%</span></div>
+                    </div>
+                    <div class="tier-row">
+                      <div><strong>Host Set (4 Cups)</strong><small>Carafe + dripper + 4 cups</small></div>
+                      <div><span class="mono"><strong>$207</strong></span><span class="tier-save">Save 15%</span></div>
+                    </div>
+                  </div>
+
+                  <div class="mini-cta">
+                    <span>Add Set to Bag</span>
+                    <span class="mono">$162</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="drawer-pane" aria-label="AJAX Cart Drawer Preview">
+            <div>
+              <div class="drawer-head">
+                <h3 class="drawer-title">Your Bag <span class="mono" style="font-size:16px;color:var(--ink-secondary)">(1)</span></h3>
+                <span style="font-size:12px;color:var(--ink-secondary)">Close</span>
+              </div>
+
+              <div class="drawer-ship">
+                <p>Add <strong class="mono">$38</strong> for estimated free domestic courier (confirmed at checkout).</p>
+                <div class="bar-track"><div class="bar-fill"></div></div>
+              </div>
+
+              <div class="drawer-items">
+                <div class="drawer-item">
+                  <img src="./assets/harrow-kiln-espresso.jpg" alt="" class="drawer-thumb">
+                  <div>
+                    <div class="drawer-item-top">
+                      <span>Kiln Ritual Set</span>
+                      <span class="mono">$162</span>
+                    </div>
+                    <div class="drawer-item-meta">Cobalt Glaze / Pair Set (2 Cups)<br><span class="mono">HK-RITUAL-CBLT-2</span></div>
+                    <div class="drawer-qty">
+                      <span>-</span>
+                      <span class="mono">1</span>
+                      <span>+</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="drawer-api-box mono">
+                  <strong>Section Rendering API</strong>
+                  POST /cart/add.js<br>
+                  sections=harrow-cart-drawer<br>
+                  inert background + focus trap
+                </div>
+              </div>
+            </div>
+
+            <div class="drawer-foot">
+              <div class="sum-line sum-line--save">
+                <span>Total discounts</span>
+                <span class="mono">-$18</span>
+              </div>
+              <div class="sum-line sum-line--tot">
+                <span>Subtotal</span>
+                <span class="mono">$162</span>
+              </div>
+              <div class="mini-cta">
+                <span>Proceed to Checkout</span>
+                <span class="mono">$162</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Mobile 390px Frame -->
+      <div class="mobile-frame">
+        <div class="mobile-screen">
+          <div>
+            <div class="mob-top">
+              <span class="mob-brand">Harrow &amp; Kiln</span>
+              <span class="mob-bag mono">Bag 1</span>
+            </div>
+            <img src="./assets/harrow-kiln-espresso.jpg" alt="Mobile product view of stoneware carafe and cobalt espresso cups" class="mob-photo">
+            <h3 class="mob-title">Kiln Pour-Over &amp; Espresso Ritual Set</h3>
+            <div class="mob-price">
+              <strong class="mono" style="font-size:20px">$162</strong>
+              <span class="mono" style="font-size:12px;color:var(--ink-secondary);text-decoration:line-through">$180</span>
+              <span class="buy-save">Save 10%</span>
+            </div>
+            <div class="mob-swatches">
+              <span class="swatch-pill is-active"><span class="dot" style="background:#1E4D8C"></span>Cobalt</span>
+              <span class="swatch-pill"><span class="dot" style="background:#A98F74"></span>Clay</span>
+              <span class="swatch-pill"><span class="dot" style="background:#5A514B"></span>Ash</span>
+            </div>
+            <div class="tier-stack" style="margin-bottom:10px">
+              <div class="tier-row">
+                <div><strong>Solo Ritual (1 Cup)</strong></div>
+                <span class="mono">$148</span>
+              </div>
+              <div class="tier-row is-active">
+                <div><strong>Pair Set (2 Cups)</strong><small>Save 10% automatically</small></div>
+                <strong class="mono">$162</strong>
+              </div>
+              <div class="tier-row">
+                <div><strong>Host Set (4 Cups)</strong><small>Save 15% automatically</small></div>
+                <strong class="mono">$207</strong>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-secondary);padding:8px 0;border-top:1px solid var(--border);margin-bottom:8px;">
+              <span>SKU</span>
+              <span class="mono" style="color:var(--ink)">HK-RITUAL-CBLT-2</span>
+            </div>
+          </div>
+          <div>
+            <div class="mini-cta">
+              <span>Add Set to Bag</span>
+              <span class="mono">$162</span>
+            </div>
+            <div class="mob-foot-meta mono">390px Verified | 0px Horizontal Overflow</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="slide-foot">
+      <div class="foot-metrics">
+        <span>Illustrative LCP: <strong class="mono">4.1s to 1.1s</strong></span>
+        <span>Blocking JS: <strong class="mono">-410 KB</strong></span>
+        <span>CLS: <strong class="mono">0.00</strong></span>
+        <span>Fictional concept specimen &amp; local interactive preview</span>
+      </div>
+      <span class="mono">01 / 03</span>
+    </footer>
+  </div>
+</body>
+</html>
