@@ -242,7 +242,15 @@ check('slides/slide-2.html: no pipe inside image_tag alt argument',
   !/image_tag:[\s\S]*?alt:[^\n]*\|/.test(slide2Html)
 );
 
-for (const [name, content] of htmlFiles.slice(1)) {
+check('slides/slide-1.html: exact 1600px x 1200px full-bleed deep cobalt cover with overflow: hidden',
+  slide1Html.includes('width: 1600px;') &&
+  slide1Html.includes('height: 1200px;') &&
+  slide1Html.includes('overflow: hidden;') &&
+  slide1Html.includes('#13233C') &&
+  slide1Html.includes('white-space: nowrap;')
+);
+
+for (const [name, content] of htmlFiles.slice(2)) {
   check(`${name}: exact 1600px x 1200px overflow: hidden and 72px padding`,
     content.includes('width: 1600px;') &&
     content.includes('height: 1200px;') &&
@@ -253,10 +261,19 @@ for (const [name, content] of htmlFiles.slice(1)) {
 }
 
 // 4. Local photography existence
-for (const imgRel of ['preview/assets/harrow-kiln-espresso.jpg', 'slides/assets/harrow-kiln-espresso.jpg']) {
-  const full = path.join(ROOT, imgRel);
-  const exists = fs.existsSync(full) && fs.statSync(full).size > 10000;
-  check(`${imgRel}: staged photo exists on disk`, exists);
+const stagedPhotos = [
+  'harrow-kiln-espresso.jpg',
+  'harrow-kiln-speckled.jpg',
+  'harrow-kiln-ash.jpg',
+  'harrow-kiln-studio.jpg',
+];
+for (const dir of ['preview/assets', 'slides/assets']) {
+  for (const photo of stagedPhotos) {
+    const imgRel = `${dir}/${photo}`;
+    const full = path.join(ROOT, imgRel);
+    const exists = fs.existsSync(full) && fs.statSync(full).size > 10000;
+    check(`${imgRel}: staged photo exists on disk`, exists);
+  }
 }
 
 // 5. Global hygiene: zero em dashes, zero AI mentions across all text files

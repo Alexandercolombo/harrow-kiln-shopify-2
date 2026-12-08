@@ -10,18 +10,25 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --ground: #F6F4EF;
-      --surface: #FDFCF9;
-      --surface-muted: #EFECE5;
-      --ink: #1F1916;
-      --ink-secondary: #5A514B;
-      --border: #DDD7CB;
-      --border-strong: #BFB7A8;
-      --cobalt: #1E4D8C;
-      --cobalt-hover: #163A6B;
-      --cobalt-tint: #EAEFF6;
-      --sage: #215B3E;
-      --sage-tint: #EAF2ED;
+      --ground: #F7F4EE;
+      --surface: #FCFBF8;
+      --surface-muted: #EDE8DE;
+      --ink: #1C1917;
+      --ink-secondary: #5B534B;
+      --border: #DDD5C7;
+      --border-strong: #BEB4A3;
+      --cobalt-deep: #162844;
+      --cobalt-deep-soft: #1F3558;
+      --cobalt-deep-border: #2D4770;
+      --cobalt: #1B3B6B;
+      --cobalt-hover: #132A4E;
+      --cobalt-tint: #E9EFF7;
+      --terracotta: #B8592D;
+      --terracotta-dark: #9B4720;
+      --terracotta-light: #F0A47E;
+      --terracotta-tint: #F7EAE3;
+      --sage: #1F573C;
+      --sage-tint: #E8F1EC;
       --oxide: #9B2C20;
       --oxide-tint: #F7ECEA;
       --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
@@ -107,9 +114,10 @@
 
     /* Specimen Mode Bar */
     .mode-bar {
-      background-color: var(--ink);
+      background-color: var(--cobalt-deep);
       color: var(--surface);
-      border-bottom: 1px solid #352D28;
+      border-top: 3px solid var(--terracotta);
+      border-bottom: 1px solid var(--cobalt-deep-border);
     }
 
     .mode-bar__inner {
@@ -125,7 +133,7 @@
 
     .mode-bar__label {
       font-size: 13px;
-      color: #E2DDD4;
+      color: #D2DCEB;
       margin: 0;
     }
 
@@ -138,7 +146,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background-color: #2D2521;
+      background-color: #0E1C32;
+      border: 1px solid var(--cobalt-deep-border);
       padding: 4px;
       border-radius: var(--radius-md);
       max-width: 100%;
@@ -148,7 +157,7 @@
       appearance: none;
       border: 1px solid transparent;
       background-color: transparent;
-      color: #E2DDD4;
+      color: #D2DCEB;
       font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 500;
@@ -165,7 +174,7 @@
 
     .mode-tab[aria-pressed="true"] {
       background-color: var(--surface);
-      color: var(--ink);
+      color: var(--cobalt-deep);
       font-weight: 600;
     }
 
@@ -180,16 +189,31 @@
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      min-height: 70px;
+      min-height: 72px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 12px;
+      text-decoration: none;
     }
 
     .brand-mark {
       font-family: var(--font-display);
-      font-size: 30px;
+      font-size: 32px;
       line-height: 1;
       letter-spacing: -0.01em;
-      color: var(--ink);
+      color: var(--cobalt-deep);
       text-decoration: none;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--terracotta-dark);
     }
 
     .site-nav {
@@ -207,7 +231,7 @@
     }
 
     .site-nav__link:hover {
-      color: var(--ink);
+      color: var(--cobalt-deep);
     }
 
     .bag-trigger {
@@ -216,21 +240,21 @@
       align-items: center;
       gap: 10px;
       background-color: var(--surface);
-      color: var(--ink);
+      color: var(--cobalt-deep);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       padding: 10px 16px;
       min-height: 44px;
       font-family: var(--font-sans);
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       transition: border-color 150ms ease, background-color 150ms ease;
     }
 
     .bag-trigger:hover {
-      border-color: var(--ink);
-      background-color: var(--surface-muted);
+      border-color: var(--cobalt-deep);
+      background-color: var(--cobalt-tint);
     }
 
     .bag-trigger__count {
@@ -241,10 +265,10 @@
       height: 24px;
       padding: 0 6px;
       border-radius: 3px;
-      background-color: var(--cobalt);
+      background-color: var(--terracotta);
       color: var(--surface);
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     /* Main Storefront PDP */
@@ -267,8 +291,13 @@
     .pdp-media-wrap {
       grid-area: media;
       width: 100%;
+    }
+
+    .pdp-media-frame {
+      width: 100%;
       background-color: var(--surface-muted);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
       overflow: hidden;
     }
 
@@ -276,8 +305,85 @@
       display: block;
       width: 100%;
       height: auto;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 16 / 10;
       object-fit: cover;
+      object-position: center 54%;
+    }
+
+    .pdp-thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pdp-thumb-btn {
+      appearance: none;
+      padding: 0;
+      margin: 0;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 140ms ease, transform 140ms ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pdp-thumb-btn:hover {
+      border-color: var(--cobalt-deep);
+    }
+
+    .pdp-thumb-btn.is-active {
+      border-color: var(--cobalt-deep);
+      box-shadow: inset 0 0 0 1px var(--cobalt-deep);
+    }
+
+    .pdp-thumb-img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .pdp-thumb-label {
+      display: block;
+      padding: 6px 8px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background-color: var(--surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pdp-thumb-btn.is-active .pdp-thumb-label {
+      background-color: var(--cobalt-deep);
+      color: var(--surface);
+    }
+
+    .pdp-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--terracotta-dark);
+      margin: 0 0 10px;
+    }
+
+    .pdp-eyebrow__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--terracotta);
+      flex-shrink: 0;
     }
 
     .specs-block {
@@ -376,8 +482,9 @@
 
     .price-badge {
       display: inline-block;
-      background-color: var(--cobalt-tint);
-      color: var(--cobalt);
+      background-color: var(--terracotta-tint);
+      color: var(--terracotta-dark);
+      border: 1px solid #E8C7B5;
       font-size: 12px;
       font-weight: 600;
       padding: 4px 10px;
@@ -524,7 +631,7 @@
     .tier-btn__save {
       font-size: 11px;
       font-weight: 600;
-      color: var(--cobalt);
+      color: var(--terracotta-dark);
       white-space: nowrap;
     }
 
@@ -558,22 +665,22 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      min-height: 50px;
-      padding: 12px 20px;
-      background-color: var(--cobalt);
+      min-height: 52px;
+      padding: 13px 20px;
+      background-color: var(--cobalt-deep);
       color: var(--surface);
-      border: 1px solid var(--cobalt);
+      border: 1px solid var(--cobalt-deep);
       border-radius: var(--radius-sm);
       font-family: var(--font-sans);
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 140ms ease;
+      transition: background-color 140ms ease, border-color 140ms ease;
     }
 
     .cta-primary:hover {
-      background-color: var(--cobalt-hover);
-      border-color: var(--cobalt-hover);
+      background-color: var(--cobalt);
+      border-color: var(--cobalt);
     }
 
     .cta-note {
@@ -582,10 +689,99 @@
       color: var(--ink-secondary);
     }
 
+    /* Artisan Workshop Editorial Band */
+    .workshop-band {
+      background-color: var(--cobalt-deep);
+      color: var(--surface);
+      border-top: 3px solid var(--terracotta);
+      border-bottom: 1px solid var(--cobalt-deep-border);
+      padding-top: 64px;
+      padding-bottom: 64px;
+    }
+
+    .workshop-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .workshop-media {
+      border: 1px solid var(--cobalt-deep-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background-color: #0E1C32;
+    }
+
+    .workshop-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .workshop-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--terracotta-light);
+      margin: 0 0 12px;
+    }
+
+    .workshop-heading {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 3.2vw, 44px);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      margin: 0 0 16px;
+      color: var(--surface);
+    }
+
+    .workshop-copy {
+      margin: 0 0 26px;
+      font-size: 15px;
+      line-height: 1.62;
+      color: #D2DCEB;
+    }
+
+    .workshop-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 22px;
+      border-top: 1px solid var(--cobalt-deep-border);
+    }
+
+    .workshop-stat {
+      background-color: var(--cobalt-deep-soft);
+      border: 1px solid var(--cobalt-deep-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 14px 12px;
+    }
+
+    .workshop-stat__val {
+      display: block;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--surface);
+      margin-bottom: 4px;
+    }
+
+    .workshop-stat__label {
+      display: block;
+      font-size: 12px;
+      color: #C3D0E3;
+      line-height: 1.35;
+    }
+
     /* Schema Architecture Strip */
     .schema-band {
-      padding-top: 44px;
-      padding-bottom: 60px;
+      padding-top: 52px;
+      padding-bottom: 64px;
       border-top: 1px solid var(--border);
     }
 
@@ -608,7 +804,7 @@
 
     .editorial-col {
       padding-top: 20px;
-      border-top: 1px solid var(--border-strong);
+      border-top: 2px solid var(--cobalt-deep);
     }
 
     .editorial-col h3 {
@@ -957,7 +1153,9 @@
       align-items: center;
       justify-content: space-between;
       padding: 18px 24px;
-      border-bottom: 1px solid var(--border);
+      background-color: var(--cobalt-deep);
+      color: var(--surface);
+      border-bottom: 2px solid var(--terracotta);
     }
 
     .drawer__title-group {
@@ -972,13 +1170,14 @@
       font-weight: 400;
       margin: 0;
       line-height: 1;
+      color: var(--surface);
     }
 
     .drawer__close {
       appearance: none;
-      background-color: var(--ground);
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
+      background-color: var(--cobalt-deep-soft);
+      border: 1px solid var(--cobalt-deep-border);
+      color: var(--surface);
       padding: 8px 14px;
       min-height: 44px;
       border-radius: var(--radius-sm);
@@ -1010,7 +1209,7 @@
 
     .progress-fill {
       height: 100%;
-      background-color: var(--cobalt);
+      background-color: var(--terracotta);
       transition: width 220ms ease;
     }
 
@@ -1199,12 +1398,21 @@
       .three-col {
         grid-template-columns: 1fr;
       }
+
+      .workshop-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
     }
 
     @media (max-width: 640px) {
       .container {
         padding-left: 16px;
         padding-right: 16px;
+      }
+
+      .brand-tag {
+        display: none;
       }
 
       .site-nav {
@@ -1267,6 +1475,19 @@
       .checklist-grid {
         grid-template-columns: 1fr;
       }
+
+      .pdp-thumbs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workshop-band {
+        padding-top: 44px;
+        padding-bottom: 44px;
+      }
+
+      .workshop-stats {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -1302,10 +1523,14 @@
 
     <header class="site-header">
       <div class="container site-header__inner">
-        <a href="#top" class="brand-mark" id="top">Harrow &amp; Kiln</a>
+        <a href="#top" class="brand-lockup" id="top">
+          <span class="brand-mark">Harrow &amp; Kiln</span>
+          <span class="brand-tag mono">Cone 10 Studio</span>
+        </a>
         <nav class="site-nav" aria-label="Primary catalog">
           <a href="#panel-storefront" class="site-nav__link" data-nav-mode="storefront">Ritual Sets</a>
-          <a href="#ceramic-specs" class="site-nav__link" data-nav-mode="storefront">Kiln Specifications</a>
+          <a href="#kiln-workshop" class="site-nav__link" data-nav-mode="storefront">Kiln Craft</a>
+          <a href="#ceramic-specs" class="site-nav__link" data-nav-mode="storefront">Firing Specs</a>
           <a href="#schema-architecture" class="site-nav__link" data-nav-mode="storefront">Theme Blocks</a>
           <a href="#panel-teardown" class="site-nav__link" data-nav-mode="teardown">Speed Lab</a>
         </nav>
@@ -1322,19 +1547,69 @@
         <section class="pdp-section">
           <div class="container pdp-grid">
             <div class="pdp-media-wrap">
-              <img
-                src="./assets/harrow-kiln-espresso.jpg"
-                alt="Wheel-thrown speckled stoneware pour-over carafe with matched dripper and two matte cobalt-glazed espresso cups arranged on a honed travertine slab"
-                width="1600"
-                height="900"
-                fetchpriority="high"
-                decoding="async"
-                class="pdp-media-img"
-              >
+              <div class="pdp-media-frame">
+                <img
+                  id="pdp-hero-img"
+                  src="./assets/harrow-kiln-espresso.jpg"
+                  alt="Wheel-thrown speckled stoneware pour-over carafe with matched dripper and two matte cobalt-glazed espresso cups arranged on a honed travertine slab"
+                  width="1376"
+                  height="768"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="pdp-media-img"
+                >
+              </div>
+              <div class="pdp-thumbs" role="group" aria-label="Product finish and workshop gallery">
+                <button
+                  type="button"
+                  class="pdp-thumb-btn is-active"
+                  aria-pressed="true"
+                  data-thumb-src="./assets/harrow-kiln-espresso.jpg"
+                  data-thumb-alt="Wheel-thrown speckled stoneware pour-over carafe with matched dripper and two matte cobalt-glazed espresso cups arranged on a honed travertine slab"
+                  data-glaze-target="Cobalt Glaze"
+                >
+                  <img src="./assets/harrow-kiln-espresso.jpg" alt="" width="320" height="200" class="pdp-thumb-img">
+                  <span class="pdp-thumb-label">Cobalt Glaze</span>
+                </button>
+                <button
+                  type="button"
+                  class="pdp-thumb-btn"
+                  aria-pressed="false"
+                  data-thumb-src="./assets/harrow-kiln-speckled.jpg"
+                  data-thumb-alt="Wheel-thrown speckled warm-cream stoneware pour-over carafe, cone dripper, and two matching speckled espresso cups on honed travertine"
+                  data-glaze-target="Speckled Clay"
+                >
+                  <img src="./assets/harrow-kiln-speckled.jpg" alt="" width="320" height="200" class="pdp-thumb-img">
+                  <span class="pdp-thumb-label">Speckled Clay</span>
+                </button>
+                <button
+                  type="button"
+                  class="pdp-thumb-btn"
+                  aria-pressed="false"
+                  data-thumb-src="./assets/harrow-kiln-ash.jpg"
+                  data-thumb-alt="Wheel-thrown matte charcoal ash stoneware pour-over carafe, cone dripper, and two matte ash espresso cups on honed travertine"
+                  data-glaze-target="Matte Ash"
+                >
+                  <img src="./assets/harrow-kiln-ash.jpg" alt="" width="320" height="200" class="pdp-thumb-img">
+                  <span class="pdp-thumb-label">Matte Ash</span>
+                </button>
+                <button
+                  type="button"
+                  class="pdp-thumb-btn"
+                  aria-pressed="false"
+                  data-thumb-src="./assets/harrow-kiln-studio.jpg"
+                  data-thumb-alt="Sunlit ceramics studio workshop with wooden kiln shelves lined with small-batch cobalt and speckled stoneware vessels"
+                  data-glaze-target=""
+                >
+                  <img src="./assets/harrow-kiln-studio.jpg" alt="" width="320" height="200" class="pdp-thumb-img">
+                  <span class="pdp-thumb-label">Kiln Studio</span>
+                </button>
+              </div>
             </div>
 
             <!-- DOM source order places H1 buy box before H2 specs -->
             <div class="pdp-buy">
+              <p class="pdp-eyebrow mono"><span class="pdp-eyebrow__dot" aria-hidden="true"></span>Small-Batch Cone 10 Stoneware &middot; Kiln Batch 14</p>
               <h1 class="pdp-title">Kiln Pour-Over &amp; Espresso Ritual Set</h1>
               <p class="pdp-subtitle">
                 Wheel-thrown iron-speckled stoneware carafe, matched cone dripper, and double-dipped espresso cups shaped for daily thermal retention.
@@ -1360,6 +1635,8 @@
                       aria-checked="true"
                       data-glaze="Cobalt Glaze"
                       data-sku="CBLT"
+                      data-img="./assets/harrow-kiln-espresso.jpg"
+                      data-alt="Wheel-thrown speckled stoneware pour-over carafe with matched dripper and two matte cobalt-glazed espresso cups arranged on a honed travertine slab"
                       data-note="High-fire matte cobalt oxide glaze over iron-rich stoneware clay."
                     >
                       <span class="glaze-swatch" style="background-color: #1E4D8C;" aria-hidden="true"></span>
@@ -1372,9 +1649,11 @@
                       aria-checked="false"
                       data-glaze="Speckled Clay"
                       data-sku="SPKL"
+                      data-img="./assets/harrow-kiln-speckled.jpg"
+                      data-alt="Wheel-thrown speckled warm-cream stoneware pour-over carafe, cone dripper, and two matching speckled espresso cups on honed travertine"
                       data-note="Unpigmented satin liner exposing raw toasted iron flecks."
                     >
-                      <span class="glaze-swatch" style="background-color: #A98F74;" aria-hidden="true"></span>
+                      <span class="glaze-swatch" style="background-color: #C4B299;" aria-hidden="true"></span>
                       <span>Speckled Clay</span>
                     </button>
                     <button
@@ -1384,9 +1663,11 @@
                       aria-checked="false"
                       data-glaze="Matte Ash"
                       data-sku="MASH"
+                      data-img="./assets/harrow-kiln-ash.jpg"
+                      data-alt="Wheel-thrown matte charcoal ash stoneware pour-over carafe, cone dripper, and two matte ash espresso cups on honed travertine"
                       data-note="Wood-ash mineral satin glaze with a dry architectural rim."
                     >
-                      <span class="glaze-swatch" style="background-color: #5A514B;" aria-hidden="true"></span>
+                      <span class="glaze-swatch" style="background-color: #363432;" aria-hidden="true"></span>
                       <span>Matte Ash</span>
                     </button>
                   </div>
@@ -1509,6 +1790,43 @@
                   <dd>Native Liquid blocks, zero bundle apps</dd>
                 </div>
               </dl>
+            </div>
+          </div>
+        </section>
+
+        <section class="workshop-band" id="kiln-workshop">
+          <div class="container workshop-grid">
+            <div class="workshop-media">
+              <img
+                src="./assets/harrow-kiln-studio.jpg"
+                alt="Sunlit ceramics workshop with pottery wheel and timber shelves stacked with small-batch cobalt and speckled stoneware"
+                width="1376"
+                height="768"
+                loading="lazy"
+                decoding="async"
+                class="workshop-img"
+              >
+            </div>
+            <div>
+              <span class="workshop-kicker mono">Kiln Workshop &amp; OS 2.0 Craft</span>
+              <h2 class="workshop-heading">Thrown in Small Kiln Batches, Merchandised in Native Liquid</h2>
+              <p class="workshop-copy">
+                Every carafe, cone dripper, and 90 ml espresso cup is wheel-thrown in iron-flecked buff stoneware, hand-dipped in matte cobalt, raw speckled liner, or charcoal ash glaze, and reduction-fired to Cone 10. Each glaze finish, batch note, and bundle tier lives inside native Shopify OS 2.0 section blocks so studio owners publish new kiln runs directly in Theme Editor with zero third-party bundle apps.
+              </p>
+              <div class="workshop-stats">
+                <div class="workshop-stat">
+                  <span class="workshop-stat__val mono">1,280 C</span>
+                  <span class="workshop-stat__label">Cone 10 reduction firing</span>
+                </div>
+                <div class="workshop-stat">
+                  <span class="workshop-stat__val mono">3 Glazes</span>
+                  <span class="workshop-stat__label">Cobalt, Speckled &amp; Ash</span>
+                </div>
+                <div class="workshop-stat">
+                  <span class="workshop-stat__val mono">0 Apps</span>
+                  <span class="workshop-stat__label">Merchant-editable blocks</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1792,6 +2110,8 @@
         mode: 'storefront',
         glaze: 'Cobalt Glaze',
         sku: 'CBLT',
+        img: './assets/harrow-kiln-espresso.jpg',
+        alt: 'Wheel-thrown speckled stoneware pour-over carafe with matched dripper and two matte cobalt-glazed espresso cups arranged on a honed travertine slab',
         note: 'High-fire matte cobalt oxide glaze over iron-rich stoneware clay.',
         tierId: 'pair',
         tierLabel: 'Pair Set (2 Cups)',
@@ -1874,6 +2194,8 @@
       var panelTeardown = document.getElementById('panel-teardown');
 
       var glazeBtns = Array.from(document.querySelectorAll('[data-glaze]'));
+      var thumbBtns = Array.from(document.querySelectorAll('[data-thumb-src]'));
+      var pdpHeroImg = document.getElementById('pdp-hero-img');
       var tierBtns = Array.from(document.querySelectorAll('[data-tier-id]'));
       var pdpPriceEl = document.getElementById('pdp-price');
       var pdpCompareEl = document.getElementById('pdp-compare');
@@ -1962,17 +2284,49 @@
         }
       }
 
+      function setHeroPhoto(src, alt) {
+        if (!pdpHeroImg || !src) return;
+        pdpHeroImg.src = src;
+        if (alt) pdpHeroImg.alt = alt;
+        thumbBtns.forEach(function (tBtn) {
+          var active = tBtn.dataset.thumbSrc === src;
+          tBtn.classList.toggle('is-active', active);
+          tBtn.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function selectGlazeButton(btn) {
+        glazeBtns.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-checked', String(active));
+        });
+        state.glaze = btn.dataset.glaze;
+        state.sku = btn.dataset.sku;
+        state.note = btn.dataset.note;
+        state.img = btn.dataset.img || './assets/harrow-kiln-espresso.jpg';
+        state.alt = btn.dataset.alt || state.alt;
+        setHeroPhoto(state.img, state.alt);
+        renderPdp();
+      }
+
       glazeBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
-          glazeBtns.forEach(function (b) {
-            var active = b === btn;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-checked', String(active));
-          });
-          state.glaze = btn.dataset.glaze;
-          state.sku = btn.dataset.sku;
-          state.note = btn.dataset.note;
-          renderPdp();
+          selectGlazeButton(btn);
+        });
+      });
+
+      thumbBtns.forEach(function (tBtn) {
+        tBtn.addEventListener('click', function () {
+          var glazeTarget = tBtn.dataset.glazeTarget;
+          if (glazeTarget) {
+            var matchBtn = glazeBtns.find(function (b) { return b.dataset.glaze === glazeTarget; });
+            if (matchBtn) {
+              selectGlazeButton(matchBtn);
+              return;
+            }
+          }
+          setHeroPhoto(tBtn.dataset.thumbSrc, tBtn.dataset.thumbAlt);
         });
       });
 
@@ -2055,7 +2409,7 @@
         state.cart.forEach(function (item) {
           html +=
             '<li class="drawer__item">' +
-            '<img src="./assets/harrow-kiln-espresso.jpg" alt="" width="76" height="76" class="drawer__thumb">' +
+            '<img src="' + (item.img || './assets/harrow-kiln-espresso.jpg') + '" alt="" width="76" height="76" class="drawer__thumb">' +
             '<div>' +
             '<div class="drawer__item-head">' +
             '<p class="drawer__item-name">Kiln Ritual Set</p>' +
@@ -2095,6 +2449,7 @@
       function addCurrentToCart(forcePair) {
         var glaze = forcePair ? 'Cobalt Glaze' : state.glaze;
         var skuCode = forcePair ? 'CBLT' : state.sku;
+        var imgSrc = forcePair ? './assets/harrow-kiln-espresso.jpg' : state.img;
         var tierId = forcePair ? 'pair' : state.tierId;
         var tierLabel = forcePair ? 'Pair Set (2 Cups)' : state.tierLabel;
         var cups = forcePair ? 2 : state.cups;
@@ -2109,6 +2464,7 @@
           state.cart.push({
             key: key,
             glaze: glaze,
+            img: imgSrc,
             tierLabel: tierLabel,
             sku: 'HK-RITUAL-' + skuCode + '-' + cups,
             unitNet: calc.net,
